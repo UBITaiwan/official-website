@@ -1,0 +1,230 @@
+{
+  "bien-toronto": {
+    "date": "2026-09-20",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "從地方試點到企業實驗　UBI Taiwan在加拿大BIEN大會分享台灣經驗",
+    "href": "https://basicincome.org/news/2026/09/ubi-taiwan-bien-experience/",
+    "summary": "UBI Taiwan 在加拿大多倫多的 BIEN 全球大會（BIEN Congress）分享青年基本收入政策、地方試點評估與企業參與基本收入實驗的經驗。",
+    "image": "/images/press/bien-0.webp"
+  },
+  "bien-book": {
+    "date": "2026-01",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "台灣首本 UBI 主題小說於台北國際發表會登場，BIEN 主席 Sarath Davala 親臨致詞",
+    "href": "https://basicincome.org/news/2026/01/%E5%8F%B0%E7%81%A3%E9%A6%96%E6%9C%AC-ubi-%E4%B8%BB%E9%A1%8C%E5%B0%8F%E8%AA%AA%E6%96%BC%E5%8F%B0%E5%8C%97%E5%9C%8B%E9%9A%9B%E7%99%BC%E8%A1%A8%E6%9C%83%E7%99%BB%E5%A0%B4%EF%BC%8Cbien-%E4%B8%BB%E5%B8%AD/",
+    "summary": "《島嶼新日常》台北國際書展發表會的國際報導，BIEN 全球主席親臨致詞，見證亞洲首部 UBI 主題小說問世。",
+    "image": "/images/press/bien-1.webp"
+  },
+  "blocktempo": {
+    "date": "2025-10-03",
+    "media": "動區動趨",
+    "type": "新聞",
+    "title": "全民基本收入（UBI）與區塊鏈，是 AI 浪潮下的社會安全網？",
+    "href": "https://www.blocktempo.com/universal-basic-income-ubi-and-blockchain-a-social-safety-net-in-the-age-of-ai/",
+    "summary": "從區塊鏈與 AI 的視角探討 UBI 作為社會安全網的可能性，觸及科技社群受眾。",
+    "image": "/images/press/blocktempo-2.webp"
+  },
+  "tvbs": {
+    "date": "2025-09-02",
+    "media": "TVBS",
+    "type": "影音",
+    "title": "「每月定期發錢給全民」解決台灣 3 危機！專家揭「理想金額」需 9 千億",
+    "href": "https://www.youtube.com/watch?v=wvPL0V9VqmM",
+    "summary": "電視新聞專題報導 UBI Taiwan 的青年基本收入政策提案，解析財源規劃與台灣三大結構性危機。",
+    "image": "/images/press/wvPL0V9VqmM.webp"
+  },
+  "gvm-ai": {
+    "date": "2025-08-08",
+    "media": "遠見",
+    "type": "新聞",
+    "title": "為何台灣需發「基本收入」？UBI Taiwan：AI 衝擊九成大眾警報已響",
+    "href": "https://www.gvm.com.tw/article/123346",
+    "summary": "遠見專訪 UBI Taiwan，談 AI 對台灣勞動市場的衝擊與基本收入作為制度解方的論述。",
+    "image": "/images/press/gvm-4.webp"
+  },
+  "gvm-families": {
+    "date": "2025-08-08",
+    "media": "遠見雜誌",
+    "type": "新聞",
+    "title": "每月發一萬，台灣首場「基本收入」實驗如何改變單親家庭生活？",
+    "href": "https://www.gvm.com.tw/article/123339",
+    "summary": "深度報導台灣首場基本收入實驗：單親媽媽在兩年實驗中重建生活節奏的真實歷程。",
+    "image": "/images/press/gvm-5.webp"
+  },
+  "bien-pilot": {
+    "date": "2025-08",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "基本收入不是夢想：台灣啟動首場 UBI 制度實驗，打開政策想像的第一槍",
+    "href": "https://basicincome.org/news/2025/08/%e5%9f%ba%e6%9c%ac%e6%94%b6%e5%85%a5%e4%b8%8d%e6%98%af%e5%a4%a2%e6%83%b3%ef%bc%9a%e5%8f%b0%e7%81%a3%e5%95%9f%e5%8b%95%e9%a6%96%e5%a0%b4ubi%e5%88%b6%e5%ba%a6%e5%af%a6%e9%a9%97%ef%bc%8c%e6%89%93/",
+    "summary": "基本收入全球網絡（BIEN）報導台灣實驗與紀錄片首映，讓台灣經驗進入國際倡議社群視野。",
+    "image": "/images/press/bien-6.webp"
+  },
+  "peopo": {
+    "date": "2025",
+    "media": "PeoPo 公民新聞",
+    "type": "新聞",
+    "title": "台灣首場「無條件基本收入」實驗，給人發錢可行嗎？",
+    "href": "https://www.peopo.org/news/816985",
+    "summary": "公民新聞視角記錄基本收入實驗的執行與社會討論。",
+    "image": "/images/press/peopo-7.webp"
+  },
+  "podcast": {
+    "date": "2025-03-17",
+    "media": "寶博朋友說",
+    "type": "影音",
+    "title": "未來不用工作？UBI 給你「自動收入」是趨勢還是空想？AI 時代的人類生存保障！",
+    "href": "https://www.youtube.com/watch?v=yayNSPF_McE",
+    "summary": "與第 11 屆不分區立委葛如鈞（寶博士）對談 AI 時代的生存保障，觸及科技與政策雙重受眾。",
+    "image": "/images/press/yayNSPF_McE.webp"
+  },
+  "gvm-cash": {
+    "date": "2025-11-21",
+    "media": "遠見",
+    "type": "新聞",
+    "title": "別急著罵！若每個月都普發一萬如何",
+    "href": "https://www.gvm.com.tw/article/126048",
+    "summary": "以普發現金的公共討論為切入點，重新檢視基本收入的政策邏輯。",
+    "image": "/images/press/gvm-9.webp"
+  },
+  "shasha": {
+    "date": "2024-12-28",
+    "media": "志祺七七",
+    "type": "影音",
+    "title": "人人有錢拿！無條件普發基本收入，會鼓勵不勞而獲、造成通膨嗎？實驗結果怎麼說？",
+    "href": "https://www.youtube.com/watch?v=jLfbUGYkqZ4",
+    "summary": "以 UBI Taiwan 的實驗數據回應「不勞而獲」與「通膨」兩大質疑，影片累積超過 10 萬次觀看。",
+    "image": "/images/press/jLfbUGYkqZ4.webp"
+  },
+  "street": {
+    "date": "2025-07-04",
+    "media": "街頭有派對",
+    "type": "影音",
+    "title": "無條件基本收入是大灑幣？還是讓年輕人追求理想？",
+    "href": "https://www.youtube.com/watch?v=c6uZGTYBcYI",
+    "summary": "街訪形式呈現大眾對基本收入的第一反應與討論。",
+    "image": "/images/press/c6uZGTYBcYI.webp"
+  },
+  "ftv": {
+    "date": "2018-04-20",
+    "media": "民視台灣學堂",
+    "type": "影音",
+    "title": "哲學談，淺淺地：無條件基本收入 UBI（一）",
+    "href": "https://www.youtube.com/watch?v=Mq6XDt_gPnE",
+    "summary": "從哲學視角討論基本收入的價值基礎。",
+    "image": "/images/press/Mq6XDt_gPnE.webp"
+  },
+  "ctee": {
+    "date": "2023-09-07",
+    "media": "工商時報",
+    "type": "新聞",
+    "title": "台灣青年走向世界，8 青年代表參加全球基本收入年會",
+    "href": "https://www.ctee.com.tw/news/20230907701023-431401",
+    "summary": "UBI Taiwan 首次以正式代表團身份參與韓國首爾 BIEN 全球大會的報導。",
+    "image": "/images/press/ctee-13.webp"
+  },
+  "tech-summit": {
+    "date": "2019-03-18",
+    "media": "科技新報",
+    "type": "新聞",
+    "title": "基本收入國際高峰會在台舉辦，推廣基本收入議題",
+    "href": "https://today.line.me/tw/v3/article/WW8g2g",
+    "summary": "報導 UBI Taiwan 主辦的亞太基本收入國際高峰會。",
+    "image": "/images/press/today-14.webp"
+  },
+  "cna": {
+    "date": "2020-12-17",
+    "media": "中央社",
+    "type": "影音",
+    "title": "基本收入遊行 台灣首次登場",
+    "href": "https://www.youtube.com/watch?v=oMCA3uruT2w",
+    "summary": "疫情挑戰下，台灣第一場基本收入「共好時代遊行」的新聞紀錄，號召立委、NGO 與上千位民眾參與。",
+    "image": "/images/press/oMCA3uruT2w.webp"
+  },
+  "crossing": {
+    "date": "2020",
+    "media": "換日線",
+    "type": "文章",
+    "title": "「人人有錢拿」的無條件基本收入，究竟道理何在？——淺談 UBI 的常見爭議與實驗結果",
+    "href": "https://crossing.cw.com.tw/article/14327",
+    "summary": "整理 UBI 常見爭議與國際實驗結果的科普文章。",
+    "image": "/images/press/crossing-march.webp"
+  },
+  "tech-founder": {
+    "date": "2019-10-19",
+    "media": "科技新報",
+    "type": "新聞",
+    "title": "為每個人該有的機會而戰，美國博士生創立基本收入台灣協會──專訪 Tyler Prochazka",
+    "href": "https://today.line.me/tw/v3/article/NPNjkO",
+    "summary": "創辦人羅泰的專訪，記錄 UBI Taiwan 的創立故事。",
+    "image": "/images/press/today-17.webp"
+  },
+  "constitution": {
+    "media": "憲法未來派",
+    "title": "無條件基本收入的理念與實踐 feat. 賴君怡＆蘇嘉冠",
+    "type": "影音",
+    "date": "2021-06-04",
+    "href": "https://www.youtube.com/watch?v=7UfXXf4OmHY",
+    "image": "/images/press/7UfXXf4OmHY.webp"
+  },
+  "carbon": {
+    "media": "荒野保護協會",
+    "title": "可以年年普發現金嗎？談談碳稅與 UBI",
+    "type": "影音",
+    "date": "2023-12-20",
+    "href": "https://www.youtube.com/watch?v=Yi1LoN7KVTg",
+    "image": "/images/press/Yi1LoN7KVTg.webp"
+  },
+  "commentary": {
+    "media": "名家觀點",
+    "title": "無條件全民基本收入，能改善人民生活",
+    "type": "影音",
+    "date": "2020-09-09",
+    "href": "https://www.youtube.com/watch?v=jn_ePa_Abho",
+    "image": "/images/press/jn_ePa_Abho.webp"
+  },
+  "baobo313": {
+    "media": "寶博朋友說",
+    "type": "影音",
+    "title": "EP313｜UBI 從歐美走向亞洲：台灣準備好了嗎？feat. BIEN 主席 Sarath Davala, UBI Taiwan 創辦人 Tyler Prochazka",
+    "href": "https://player.soundon.fm/p/a15ce25e-2627-48ca-9587-d4cf5e98f3a1/episodes/29e96d06-7369-4a63-b5f0-89cfa53768a7",
+    "date": "2025-10-15",
+    "image": "/images/press/baobo-313.webp"
+  },
+  "baobo350": {
+    "media": "寶博朋友說",
+    "type": "影音",
+    "title": "EP350｜從台灣到世界，為什麼我們需要一再討論基本收入？feat. UBI Taiwan 理事長 蘇嘉冠、常務理事 李品逸",
+    "href": "https://player.soundon.fm/p/a15ce25e-2627-48ca-9587-d4cf5e98f3a1/episodes/d127b5fb-632a-424e-9c2f-82f59b51699d",
+    "date": "2026-07-08",
+    "image": "/images/press/baobo-350.webp"
+  },
+  "baobo353": {
+    "media": "寶博朋友說",
+    "type": "影音",
+    "title": "EP353｜假如每個月無條件獲得一筆錢，你的人生會有什麼改變？feat. 李品逸、柯志強",
+    "href": "https://player.soundon.fm/p/a15ce25e-2627-48ca-9587-d4cf5e98f3a1/episodes/47810841-ed14-4e97-bbf6-1c46ae1472da",
+    "date": "2026-07-29",
+    "image": "/images/press/baobo-353.webp"
+  },
+  "march-chinatimes": {
+    "media": "中國時報",
+    "type": "新聞",
+    "date": "2020-12-14",
+    "title": "民團推基本收入 免淪貧窮陷阱",
+    "href": "https://www.chinatimes.com/newspapers/20201214000484-260110",
+    "image": "/images/press/basic-income-march-1.webp",
+    "summary": "報導台灣首場基本收入遊行，以及參與團體對貧窮與所得保障的訴求。"
+  },
+  "march-bien": {
+    "media": "BIEN",
+    "type": "新聞",
+    "date": "2020-12-15",
+    "title": "‘Liberate our imagination’: Taiwan holds first basic income march",
+    "href": "https://basicincome.org/news/2020/12/liberate-our-imagination-taiwan-holds-first-basic-income-march/",
+    "image": "/images/press/bienmarch.webp",
+    "summary": "BIEN 記錄台北基本收入遊行，介紹參與者為何走上街頭。"
+  }
+}

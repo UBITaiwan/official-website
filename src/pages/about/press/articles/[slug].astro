@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import articles from '../../../../data/press-articles.json';
+
+export function getStaticPaths() {
+  return articles.map(article => ({ params: { slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props;
+const bodies = import.meta.glob<string>('../../../../data/press-articles/*.html', { query: '?raw', import: 'default', eager: true });
+const body = bodies['../../../../data/press-articles/' + article.slug + '.html'];
+if (!body) throw new Error('缺少文章全文：' + article.slug);
+---
+<BaseLayout title={article.title + '｜UBI Taiwan'} description={article.title} ogImage={article.img} current="about-press">
+  <article class="section container container--narrow">
+    <a href="/about/press/#columns">返回專欄與觀點</a>
+    <p class="eyebrow">{article.category}</p>
+    <h1>{article.title}</h1>
+    <div class="body" set:html={body} />
+  </article>
+</BaseLayout>
+<style>
+  .body { overflow-wrap: anywhere; }
+  .body :global(figure) { margin-inline: 0; }
+  .body :global(img) { max-width: 100%; height: auto; }
+</style>

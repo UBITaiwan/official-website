@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // 2026-08 改版後的舊網址，皆為 noindex 的 meta refresh 轉址頁，
 // 不應出現在 sitemap（否則等同請搜尋引擎去爬明示不要收錄的頁面）。
 const redirectStubs = [
+  '/articles/',
   '/qa/',
   '/pilot-program/',
   '/impacts/',
