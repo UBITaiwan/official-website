@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 import media from '../../data/press-media.json';
-import articles from '../../data/press-articles.json';
 import MediaCard from '../../components/MediaCard.astro';
 
 const featured = [media['gvm-families'], media.tvbs, media['bien-toronto']];
@@ -12,7 +11,22 @@ const history = Object.values(media).filter(item => 'summary' in item && (item.t
   .sort((a, b) => b.date.localeCompare(a.date));
 const years = [...new Set(history.map(item => item.date.slice(0, 4)))]
   .map(year => ({ year, items: history.filter(item => item.date.startsWith(year)) }));
-const submission = articles.find(article => article.slug === 'stockton')!;
+
+// 沒有專欄的單篇投書：一律連回原刊出處，站內不另存全文。
+const submissions = [
+  {
+    title: '【投書】如果每個月可以多領 15,000 元，你會怎麼花？一場無條件基本收入實驗讓我們看到結果',
+    outlet: '天下獨立評論',
+    category: '實驗報導',
+    href: 'https://opinion.cw.com.tw/blog/profile/52/article/13781',
+  },
+  {
+    title: '疫情前就推無條件基本收入，能拯救數十萬被迫復工者的生命嗎？從芬蘭實驗說起',
+    outlet: '未來城市@天下',
+    category: '實驗報導',
+    href: 'https://futurecity.cw.com.tw/article/1485',
+  },
+];
 
 const columns = [
   {
@@ -27,8 +41,13 @@ const columns = [
   },
   {
     title: '關鍵評論網投書',
-    href: 'https://www.thenewslens.com/article/183758',
-    desc: '用數據說明現金發放的實際使用行為，回應「普發現金會導致亂花錢嗎？」的疑問。',
+    href: 'https://www.thenewslens.com/author/ubi-taiwan',
+    desc: 'UBI Taiwan 在關鍵評論網的歷年投書，主題涵蓋現金發放、疫情紓困與稅制財源。',
+  },
+  {
+    title: 'Medium 專欄',
+    href: 'https://medium.com/@taiwanbasicincome',
+    desc: 'UBI Taiwan 自己經營的專欄，收錄基本收入的觀念釐清、各國實驗報導、遊行紀實與組織札記。',
   },
 ];
 ---
@@ -99,24 +118,19 @@ const columns = [
         除了接受報導，我們也主動寫作，在媒體平台上持續發表政策評論與實驗觀察。
       </p>
       <ul class="cols">
-        <li class="col">
-          <h3><a href="/about/press/articles/stockton/"><cite>{submission.title}</cite></a></h3>
-          <p>天下獨立評論 · {submission.category} · <a href="https://opinion.cw.com.tw/blog/profile/52/article/13781">閱讀原刊</a></p>
-        </li>
         {columns.map((c) => (
           <li class="col">
             <h3><a href={c.href} rel="noopener"><cite>{c.title}</cite></a></h3>
             <p>{c.desc}</p>
           </li>
         ))}
-        {articles.filter(a => a.slug !== submission.slug).map(a => (
+        {submissions.map((a) => (
           <li class="col">
-            <h3><a href={'/about/press/articles/' + a.slug + '/'}><cite>{a.title}</cite></a></h3>
-            <p>{a.category}</p>
+            <h3><a href={a.href} rel="noopener"><cite>{a.title}</cite></a></h3>
+            <p>{a.outlet} · {a.category}</p>
           </li>
         ))}
       </ul>
-      <p><a href="https://medium.com/@taiwanbasicincome">閱讀 UBI Taiwan 的 Medium 專欄</a></p>
     </div>
   </section>
 
