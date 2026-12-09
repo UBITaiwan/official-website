@@ -1,4 +1,49 @@
 {
+  "bien-youth": {
+    "date": "2025-10-22",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "Taiwan national legislators discuss youth basic income with BIEN’s chairman",
+    "href": "https://basicincome.org/news/2025/10/taiwan-national-legislators-discuss-youth-basic-income-with-biens-chairman/",
+    "summary": "台灣立委與 BIEN 主席 Sarath Davala 在立法院討論青年基本收入，探討如何因應所得差距與年輕人成家的經濟壓力。",
+    "image": "/images/press/bien-youth.webp"
+  },
+  "bien-milestone": {
+    "date": "2025-02-07",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "UBI Taiwan’s single-parent basic income reaches a new ‘milestone’",
+    "href": "https://basicincome.org/news/2025/02/ubi-taiwans-single-parent-basic-income-reaches-a-new-milestone/",
+    "summary": "UBI Taiwan 公布單親家庭基本收入實驗的階段成果，邀請參與家庭、學者與立委分享觀察。",
+    "image": "/images/press/bien-milestone.webp"
+  },
+  "bien-novel": {
+    "date": "2026-01-10",
+    "media": "BIEN",
+    "type": "新聞",
+    "title": "台灣首本 UBI 主題小說於 2025 BIEN Congress 亮相",
+    "href": "https://basicincome.org/news/2026/01/台灣首本-ubi-主題小說於-2025-bien-congress-亮相/",
+    "summary": "UBI Taiwan 與海穹文化合作出版《島嶼新日常》，在巴西舉行的 BIEN 全球大會上，透過小說探討基本收入如何影響家庭與工作。",
+    "image": "/images/press/bien-novel.webp"
+  },
+  "technews-juji": {
+    "date": "2026-07-23",
+    "media": "科技新報",
+    "type": "新聞",
+    "title": "每月無條件領 1 萬元想做什麼？JUJI 發起「生活改寫計畫」基本收入實驗",
+    "href": "https://technews.tw/?p=1592025",
+    "summary": "UBI Taiwan 創辦人 Tyler Prochazka 分享單親家庭實驗的經驗，並介紹協會如何與 JUJI 合作推動「生活改寫計畫」。",
+    "image": "/images/press/technews-juji.webp"
+  },
+  "gvm-ubi4all": {
+    "date": "2026-03-31",
+    "media": "遠見雜誌",
+    "type": "新聞",
+    "title": "不怕AI搶工作！UBI台灣得主揭密獲「基本收入」支持的一年",
+    "href": "https://www.gvm.com.tw/article/128971",
+    "summary": "台灣參與者宜盈（化名）獲得國際組織 UBI4ALL 為期一年的支持。她向《遠見》分享，每月 800 歐元的基本收入如何影響她的工作與生活。",
+    "image": "/images/press/gvm-ubi4all.webp"
+  },
   "bien-toronto": {
     "date": "2026-09-20",
     "media": "BIEN",
