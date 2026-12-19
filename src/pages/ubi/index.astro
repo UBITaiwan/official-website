@@ -230,12 +230,19 @@ const icons = ['calendar', 'cash', 'people', 'person-check', 'clipboard-x'];
     gap: var(--space-6) var(--space-12);
     margin-bottom: var(--space-6);
   }
+  /*
+    中文在上、英文在下，英文與藍色大字母共用同一條基線（底部切齊）。
+    用 last baseline 而非固定位移，大字母隨螢幕縮放時仍會對齊；
+    不支援的舊瀏覽器退回 end，位置只差幾 px。
+  */
   .hero__letter {
     display: grid;
-    grid-template-areas: 'big en' 'big zh';
+    grid-template-areas: 'big zh' 'big en';
     grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto;
     column-gap: var(--space-3);
-    align-items: center;
+    align-items: end;
+    align-items: last baseline;
   }
   .hero__letter b {
     grid-area: big;
@@ -250,7 +257,6 @@ const icons = ['calendar', 'cash', 'people', 'person-check', 'clipboard-x'];
     font-size: var(--text-sm);
     letter-spacing: 0.08em;
     color: var(--color-ink-500);
-    align-self: end;
   }
   .hero__letter em {
     grid-area: zh;
@@ -258,7 +264,7 @@ const icons = ['calendar', 'cash', 'people', 'person-check', 'clipboard-x'];
     font-size: var(--text-lg);
     font-weight: var(--font-bold);
     color: var(--color-ink-900);
-    align-self: start;
+    align-self: end;
   }
   .hero__zh {
     display: block;
