@@ -1,1180 +1,708 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
+import './policy/_policy.css';
+import Strip from './policy/_Strip.astro';
+import { figure } from './policy/_figure.js';
 
-// 青年基本收入：政策方向
+// 青年基本收入政策頁 v2（2026-12 改版）
 //
-// 2026-08 新增。這頁存在的理由：協會投入最多的政策工作，
-// 過去只散見於 2025 影響力報告書的一個段落，等於沒有可見度。
+// ── 檔案 ─────────────────────────────────────────────────
+// src/pages/policy.astro           主頁（這一檔）：文字與結構
+// src/pages/policy/funding.astro   子頁：八項財源的完整試算
+// src/pages/policy/data.astro      子頁：每張圖的口徑、期間與逐年數值
+// src/pages/policy/_policy.css     三頁共用樣式（都限定在 .yp 底下）
+// src/pages/policy/_policy.js      主頁的互動
+// src/pages/policy/_chart.js       釘住的長圖（45 年的薪水）
+// src/pages/policy/_Strip.astro    地板場景；小人的骨架在 _figure.js，走路姿勢在 _walker.js
+// src/data/policy-series.json      折線圖的逐年數值
 //
-// 內容範圍：2026-08 協會回覆「最理想是整份簡報都可以放進去，
-// 拋磚引玉就是我們的最大補丁，錯了也沒關係」，因此完整政策設計已納入，
-// 並依協會建議採折疊呈現（前半段是論述，折疊區是完整設計）。
+// ── 這一版為什麼長這樣 ───────────────────────────────────
+// 全頁只有一個意象：地板。0 到 18 歲政府開始鋪了，滿 18 歲地板斷掉，只剩一條鋼索。
+// 首屏的鏡頭跟著人走，一步是一歲；第二幕把地板鋪上；最後的卡片請讀者自己鋪一次。
+// 讀者在首屏選的年齡會一路跟著他：長圖最後一步、低薪長條的亮點、最後那張卡。
+// 地板一定要畫出厚度和斷面，旁邊要有文字。畫成細長條會像進度條，讀者看不出是地板。
+// 三幕順序：為什麼（挑戰）→ 怎麼做（政策框架）→ 做到之後（願景）。
+// 舊版 11,600 字、每個數字在文字和圖各寫一次，讀者說太龐雜。這一版改成
+// 「圖負責數字，文字只寫所以呢」，細節移到展開層（details）和兩個子頁。
 //
-// 這解除了本頁最初「只講問題意識與政策方向」的限制——那是上線第一版的
-// 暫行範圍，現已由內容擁有者授權放寬。
+// ── 刻意的決定，請不要「順手改回來」 ─────────────────────
+// 1. 「AI 可能取代一半的入門白領工作」是 Dario Amodei 的預測，出自 2025-05-28 Axios 專訪，
+//    不是達沃斯。頁面必須寫明是預測、不是統計。
+// 2. 57% 是「未滿 25 歲、月提繳工資 28,800 元以下」的比例。28,800 是統計表的級距上限，
+//    包含剛好領最低工資 28,590 元的人，所以不可以寫成「低於基本工資」。
+// 3. 1991 年與 2021 年的家庭財富調查方法不同，主計總處說明不宜直接比較，
+//    所以標題只用 2021 年的 66.9 倍，1991 年的 16.8 倍放在圖說。
+//    這是家庭之間的差距，統計沒有分年齡，不可以寫成年輕人的處境。
+// 4. 0–18 歲方案一律兩黨並列（行政院成長津貼、立法院兒少未來帳戶條例），維持中立。
+//    行政院版 6 歲、立法院版 7 歲以上有一半存進帳戶，所以「現金」只算部分做到。
+// 5. 營業稅的負擔對象是「消費者與企業」，包括領錢的年輕人。
+// 6. 隔年報稅回徵依級距表實算為 1,117 億元；100 萬元以上以 60% 計，是保守值。
+//    資格：18 到 35 歲的台灣公民。級距是概算，實際會設計成隨所得平滑遞增，含滿 35 歲那一年。
+// 7. 主權基金是「每年提撥基金規模的 2%」。
+// 8. JUJI 贊助的實驗在這一頁寫「生活改寫計畫」。
+// 9. 紅線協定簽於 1928 年 7 月 31 日；1927 年是基爾庫克挖到油的那一年。
+// 10. 小人走在鋼索上、會搖晃，但不會掉下去。不要做墜落的動畫。
+// 11. 官網頁首在這一頁不黏在頂端（見檔尾 style），因為章節導覽列會接手，兩層會吃掉手機近兩成高度。
 //
-// 所有數字均逐項核算過與簡報一致：八項財源合計正好 8,210 億；
-// 500 萬人 × 15,515 元 × 12 個月 = 9,309 億（簡報標示 9,310 億）；
-// 缺口 1,100 億、分級收回回收 1,150 億。
+// ── 願景段落：暫定稿 ─────────────────────────────────────
+// 第三幕**最終要依 UBI Taiwan 未來工作坊的討論共識修改**。
+// 修改完成後，再拿掉頁面上「這段願景將依……修訂」那一句。
 //
-// 資料來源：docs/new-input/Youth UBI Policy Proposal Tailor-made for Taiwan_2026 BIEN Congress.pdf
-// 與 Indo-Pacific Basic Income Summit 2027 in Taiwan.pdf
-// （UBI Taiwan 於 2026 BIEN Congress Toronto 發表，2026/08/20）。
+// ── 上線前 ───────────────────────────────────────────────
+// 搜尋 class="ck"：畫面上標「待核實」的地方都要由政策小組確認後拿掉。
 //
-// 普發現金年份經協會 2026-08 確認為 2023 與 2025 兩次，領取率皆超過 99%。
+// ── 會過期的內容 ─────────────────────────────────────────
+// 首屏用 2026 年換算出生年（_policy.js 的 NOW）。「已經走在路上」時間軸與五個條件反映 2026 年 12 月的狀況。
+// 2027 普發一萬、0–18 方案上路、2027 BIEN 印太高峰會之後都要回來更新。
 
-// 三個結構性挑戰。數字皆為政府公開統計，屬於「問題描述」，
-// 不涉及提案的財源主張。
-//
-// 圖表全部改為原生 SVG（協會 2026-08 要求「圖表樣式要像簡報那樣」）。
-// 數值一律取自 2026 BIEN 簡報（協會指正：先前誤用 2025 版），且只畫簡報中
-// 實際標示的數字——沒有逐年資料的部分不重畫曲線，改以倍數長條或
-// 指數化斜線呈現，避免捏造出我沒有的時間序列。
-//
-// 少子化預算與生育率單位不同，刻意不做雙軸，改為同以 2018 年為 100 的指數。
-//
-// 註：簡報第 17 頁把生育率 1.06→0.695 標為「▼18%」，與其自身數據不符
-// （實算 −34.4%），第 16 頁標的「▼35%」才正確。本頁採 35%，已回報協會。
-// en 欄位是協會簡報中自創的英文標題，保留作為出處標記。
-const challenges = [
-  {
-    key: 'ai',
-    n: '01',
-    en: 'AI & Robotics',
-    title: 'AI 正在抽掉年輕人的第一階',
-    sum: '入門白領職缺跨產業消失，多數年輕人的職涯階梯正在快速不見。',
-    lede: '被自動化取代的不再只是重複性勞動，而是年輕人賴以入行的那一階。',
-    body: [
-      'AI 對就業的衝擊，最先落在入門職缺上。Anthropic 執行長 Dario Amodei 公開警告，AI 可能在五年內取代半數的入門白領工作。對已經有資歷的人來說，那是工具；對剛要進入職場的人來說，那是消失的第一階。',
-      '台灣的位置讓這件事更直接：我們生產全球超過六成的半導體、約九成的先進邏輯與 AI 晶片。台灣站在 AI 革命的正中心。科技業與資本已經為那個未來做好準備，但社會的大多數人呢？',
-    ],
-    stat: { v: '50', unit: '%', l: '入門白領工作可能在五年內被 AI 取代' },
-    chart: null,
-  },
-  {
-    key: 'wage',
-    n: '02',
-    en: 'Gen-Hopeless',
-    title: '經濟成長了，薪水沒有',
-    sum: '實質薪資長期停滯，勞動階級看不到翻轉的希望。',
-    lede: '四十五年來，台灣的實質 GDP 成長了 8.3 倍，實質經常性薪資只成長 2.6 倍。',
-    body: [
-      '更嚴重的是，這條線在近二十多年幾乎是平的。把時間收斂到最近二十年來看，同一段期間裡房價漲了 4.1 倍、股市漲了 6.4 倍、人均實質 GDP 也有 2.3 倍。資產都在成長，只是不成長在薪水上。',
-      '這個落差對年輕世代最殘酷。依勞退基金統計，25 歲以下的勞工有 57% 領不到基本工資；30 歲以下是 36.8%，35 歲以下是 30.5%，都高於全年齡的 25%。越年輕，處境越差。',
-      '家庭財富的差距也在拉開：最富有的 20% 與最貧窮的 20%，資產差距從 1991 年的 16.8 倍擴大到 2021 年的 66.9 倍。',
-    ],
-    stat: { v: '57', unit: '%', l: '25 歲以下勞工領不到基本工資' },
-    chart: 'multiple',
-  },
-  {
-    key: 'birth',
-    n: '03',
-    en: 'Social Crisis',
-    title: '不是不想生，是不敢想',
-    sum: '連續 67 個月死亡多於出生，年輕人正在放棄婚姻與生育。',
-    lede: '2025 年台灣的生育率降到 0.695，是全世界最低，已經低於韓國。',
-    body: [
-      '台灣連續 67 個月死亡人數多於出生人數。新生兒數量從 2018 年到 2025 年減少超過四成，2026 年預計首次跌破十萬人。',
-      '政府不是沒有努力。少子化相關的年度預算在同一段期間成長了 4.9 倍，從 257 億元增加到超過 1,254 億元，但生育率仍然下降了 35%。這說明問題不在補助的多寡，而在年輕人對未來的整體信心。當生活本身沒有餘裕，生養下一代就不會進入選項。',
-    ],
-    stat: { v: '0.695', unit: '', l: '2025 年生育率，全球最低' },
-    chart: 'budget',
-  },
+const UPDATED = { iso: '2026-12-27', text: '2026 年 12 月 27 日' };
+
+// ── 五章：頂端導覽列與展開的目錄共用。short 給手機用 ──
+const chapters = [
+  { id: 'act1', name: '挑戰', short: '挑戰', links: [['#c1', 'AI 與機器人'], ['#c2', '世代無望'], ['#pay', '年輕人的薪水'], ['#gap', '貧富差距'], ['#c3', '社會危機'], ['#last', '最後一批敢生的世代']] },
+  { id: 'act2', name: '政策框架', short: '政策', links: [['#onway', '台灣已經走在路上'], ['#answer', '回應三個挑戰'], ['#five', '五個條件'], ['#qa', '五個關鍵問題']] },
+  { id: 'money', name: '錢從哪裡來', short: '財源', links: [['#back', '先接住人，再算總帳'], ['#mine', '算算你的那一份'], ['/policy/funding/', '財源試算全文']] },
+  { id: 'act3', name: '願景', short: '願景', links: [['#act3', '下一個世代的油田'], ['#road', '一步一步走到人人皆有'], ['#exp', '兩場實驗'], ['#vision', '我們相信的台灣'], ['#next', '接下來']] },
+  { id: 'faq', name: '常見問題', short: '問答', links: [['#refs', '延伸閱讀'], ['/policy/data/', '數據與來源']] },
 ];
 
-// 政策方向：為什麼從青年開始
-const directions = [
-  {
-    t: '職涯轉換的緩衝',
-    d: '當入門職缺正在消失，年輕人需要的不是更多競爭，而是一段能夠轉職、進修、甚至失敗的餘裕。基本收入提供的是承擔風險的本錢。',
-  },
-  {
-    t: '社會流動與世代公平',
-    d: '在資產快速集中的結構下，靠薪水已經很難翻身。無條件的基本給付，是把成長的果實重新分配一部分回到起步階段的人身上。',
-  },
-  {
-    t: '育兒的安全網',
-    d: '直接減輕養育的經濟壓力，也重建年輕世代對未來的信心。願不願意生養下一代，取決於對自己人生的預期，而不只是一次性的生育獎勵。',
-  },
+// ── 首屏的地板：54 塊，一塊是一歲 ──
+const ages = Array.from({ length: 54 }, (_, i) => ({ n: i, c: i === 17 ? 'a end' : i < 18 ? 'a' : i < 36 ? 'g' : 'z' })); // end：最後一塊，要畫出斷面
+const zone = [[3, 'a'], [11, 'a'], [20, 's'], [28, 's'], [38, 'z'], [46, 'z']].map(([at, c]) => ({ at, c }));
+const zoneText = { a: ['0 到 18 歲', '政府開始鋪了'], s: ['18 到 35 歲', '還沒有地板'], z: ['36 歲以後', '長期目標'] };
+
+// ── 最後那張卡的選項：接在「我會先」後面要讀得通 ──
+const wishes = ['換一份想做的工作', '回學校進修', '搬出去自己住', '多陪家人', '好好休息一陣子'];
+
+// ── 100 格圖：台股權重與勞工占比（2026 年 8 月）──
+// 圖表的寫法：每張圖先寫一般人心裡的問題（.ask），直接回答（.ans），圖只負責證明，最後才是資料來源。
+// 「這樣是好還是不好」不能留給讀者自己猜，所以圖裡都要有可以比較的基準。
+const hundred = Array.from({ length: 100 }, (_, i) => i);
+
+// ── 五個條件。順序依寫作規範：定期發放、現金給付、以個人為單位、人人皆有、無條件 ──
+const pillars = ['定期發放', '現金給付', '以個人為單位', '人人皆有', '無條件'];
+const mark: Record<string, string> = { y: '做到', h: '部分', n: '尚未' };
+const score = [
+  { t: '普發現金', d: '2023、2025 年，2027 年規劃中', s: 'nyyyy' },
+  { t: '成長津貼', d: '行政院，預計 2027 年上路', s: 'yhhny' },
+  { t: '兒少未來帳戶條例', d: '立法院三讀，尚未施行', s: 'yhhny' },
+  { t: '青年基本收入', d: 'UBI Taiwan 的提案', s: 'yyyhy', us: true },
+  { t: '基本收入', d: '完整的形態，長期目標', s: 'yyyyy' },
 ];
 
-// ── 完整政策設計（折疊區）──────────────────────────────
-// 依協會授權納入。這是提案，不是定案；協會自己的定位是「拋磚引玉」。
-
-// 財源：八項，合計 8,210 億元／年（2028 年度規劃）
-const funding = [
-  { l: '營業稅', v: 3700, now: '5%', to: '8%', who: '企業', why: '台灣長期停在 5%，低於多數亞洲鄰國' },
-  { l: '資本利得稅', v: 1280, now: '12%', to: '15%', who: '法人投資者', why: '最低稅負制稅率低於國際水準' },
-  { l: '地價稅', v: 1020, now: '公告地價為市價 19.6%', to: '提高至 40%', who: '土地所有人', why: '公告地價長期低估，形成實質稅負不均' },
-  { l: '主權基金', v: 600, now: '尚未設立', to: '3 兆規模、撥用 2% 報酬', who: '基金投資收益', why: '參考阿拉斯加模式，長期公共收益' },
-  { l: '碳稅', v: 600, now: '碳費制度', to: '每噸 300 元、擴大範圍', who: '排碳企業', why: '符合國際趨勢與污染者付費原則' },
-  { l: '當沖稅', v: 550, now: '0.15%', to: '0.30%', who: '當日沖銷交易者', why: '回歸市場常態，取消暫時性優惠' },
-  { l: '債券交易稅', v: 320, now: '0%', to: '0.10%', who: '法人投資者', why: '長期免稅缺乏正當性' },
-  { l: '土地增值稅', v: 140, now: '81.9% 的移轉免稅', to: '非農業使用納入課稅', who: '土地所有人', why: '嚴格審查農地免稅，落實租稅公平' },
+// ── 隔年報稅回徵的級距。改這裡要同步改 _policy.js 的 calc() 與 funding.astro ──
+const brackets = [
+  ['50 萬元以下', '60%', '0%'],
+  ['50 到 70 萬元', '23%', '20%'],
+  ['70 到 100 萬元', '14%', '40%'],
+  ['100 萬元以上', '3%', '60 到 100%'],
 ];
 
-// 分級稅收回機制：發放時人人有份，報稅季依所得級距回收
-const taxback = [
-  { tier: 'A', share: '60%', income: '50 萬元以下', back: '0%' },
-  { tier: 'B', share: '23%', income: '50–70 萬元', back: '20%' },
-  { tier: 'C', share: '14%', income: '70–100 萬元', back: '40%' },
-  { tier: 'D', share: '3%',  income: '100 萬元以上', back: '60%' },
+// ── 常見問題：只回答這份提案特有的問題，一般問題交給 /ubi/faq/ ──
+const faq = [
+  { q: '我年薪很高，也領得到嗎？', a: [
+    '領得到。假設你 30 歲、年薪超過三百萬，你一樣會先領到，隔年報稅時可能全額繳回，但不影響你當年度繼續領。',
+    '這樣設計，是為了讓每個人遇到突發意外或結構性失業時，那筆錢已經在戶頭裡，不用先證明自己有多慘。先接住人，再來算總帳。',
+  ] },
+  { q: '誰可以領？要不要申請、審查？', a: [
+    '第一階段是 18 到 35 歲的台灣公民。不問有沒有工作、不審查收入，也不看家庭狀況，錢直接匯入個人帳戶。',
+    '從滿 18 歲開始領，領到 36 歲生日的前一天，前後共 18 年。35 歲那一整年都領得到。',
+  ] },
+  { q: '營業稅調高，不就是從我口袋拿錢嗎？', a: [
+    '是的，營業稅最後會反映在物價上，每個人都會付，包括領基本收入的年輕人。我們不迴避這一點。',
+    '但營業稅跟著消費走，花得越多付得越多。就算每月 15,515 元全部花掉，多付的營業稅約 440 元。營業稅也只是八項財源之一，其餘來自資本與土地稅負的調整，以及主權基金、碳稅等新財源。',
+  ] },
+  { q: '有了這筆錢，年輕人會不會就不想工作？', a: [
+    '15,515 元是政府公告的臺灣省最低生活費，是托底，不是讓人不用工作的金額。它讓人有餘裕轉職、進修，或拒絕條件太差的工作。',
+    '芬蘭發給失業者基本收入的實驗，沒有看到受試者因此減少工作，自評的幸福感與心理健康也高於對照組。',
+  ] },
+  { q: '為什麼先從 18 到 35 歲開始，不一次發給所有人？', a: [
+    '光是 18 到 35 歲，一年就需要約 9,310 億元，約為中央政府總預算的四分之一。一次發給所有人，財政上做不到。',
+    '18 到 35 歲是三個挑戰交會的年紀：AI 衝擊最先落下、薪水還在起步、正在決定要不要成家。它也剛好接在 0 到 18 歲的定期現金之後。',
+  ] },
+  { q: '這和政府的成長津貼、兒少未來帳戶有什麼不同？', a: [
+    '兩個方案都做到了定期發放，是很重要的一步。但 6 歲起（立法院版本是 7 歲起）有一半存入帳戶，由家長代領，而且只到 18 歲。',
+    '我們的提案在成年之後接棒：全額現金、直接發給個人，讓年輕人自己決定怎麼用。',
+  ] },
+  { q: '為什麼先用現金，不用數位貨幣？', a: [
+    '央行數位貨幣（CBDC）由央行直接發給人民，沒有銀行體系的貨幣乘數效果；它可以程式化，引導特定的行為；資料也能用來衡量政策成效，讓政府依數據微調政策。',
+    '一般貨幣的好處是政策效果看得見、民眾不需要學新工具，政府也已經有大規模普發現金的經驗：2023 年普發 6,000 元、2025 年普發 10,000 元，領取率都超過 99%。',
+    '所以第一步，我們建議先用一般貨幣發放，讓社會認識基本收入的好處，政府也比較敢跨出第一步。數位貨幣等新工具，留到制度站穩之後再談。',
+  ] },
+  { q: '這和負所得稅有什麼不一樣？', a: [
+    '負所得稅是「先申報所得，收入不夠的人才補差額」，錢要等審核之後才拿得到。我們的設計是先發給每個人，隔年報稅時再依所得回徵。',
+    '最後的金額可能接近，但領錢的經驗完全不同：不用先證明自己需要，也不會因為申請門檻而漏接。',
+  ] },
+  { q: '還在討論中的其他方向有哪些？', a: [
+    '其他可能的財源：機器人稅、資料稅、奢侈稅、遺產稅與贈與稅、菸酒健康捐等。',
+    '互補的制度：安息年帳戶（Sabbatical Account）、負所得稅等。',
+    '數位基礎建設：新一代數位身分（eID）、數位錢包等。',
+    '基本收入有潛力被未來的政策支持，讓願景一步步成真。',
+  ] },
 ];
+
+// ── 延伸閱讀：內文註腳 [n] 的目的地，依第一次出現的順序編號 ──
+const refs = [
+  { src: '行政院主計總處', date: '2026-11-27', title: '115年第3季經濟成長率saar為11.94％，yoy為14.39％；預測115及116年成長13.28％及6.51％', href: 'https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=236908' },
+  { src: '台灣經濟研究院', date: '2026-11-09', title: '總體經濟預測：2027 台灣總體經濟預測', href: 'https://www.tier.org.tw/forecast/macro_trends_annual.aspx' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2026-01-05', title: '台灣病找解方！經濟成長創新高，你為何無感？', href: 'https://www.gvm.com.tw/article/127157' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2026-03-31', title: 'AI重塑白領工作！台灣青年面對「不被需要」的未來', href: 'https://www.gvm.com.tw/article/129111' },
+  { src: 'Axios', date: '2025-05-28', title: 'Behind the Curtain: A white-collar bloodbath', href: 'https://www.axios.com/2025/05/28/ai-jobs-white-collar-unemployment-anthropic' },
+  { src: 'UBI Taiwan．2026 BIEN 全球大會（多倫多）發表', date: '2026-08-20', title: 'Tailored UBI Policy Proposal for Taiwan: Why Youth Basic Income is the Beachhead' },
+  { src: '工商時報', date: '2026-12-10', title: '11月出生7,923人、死亡逾1.6萬人 全台連71個月「生不如死」', href: 'https://www.ctee.com.tw/news/20261210701012-430104' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2026-02-25', title: '台灣版「川普帳戶」投資下一代未來，但誰來接住現在？', href: 'https://www.gvm.com.tw/article/128308' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2026-04-29', title: '別搞錯職涯的AI衝擊！發錢給青年，不只是福利', href: 'https://www.gvm.com.tw/article/129786' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2025-11-21', title: '別急著罵！若每個月都普發一萬如何？', href: 'https://www.gvm.com.tw/article/126048' },
+  { src: '中央社', date: '2026-08-06', title: '政院：0至18歲成長津貼已編入預算 按既定規劃推動', href: 'https://www.cna.com.tw/news/aipl/202608060218.aspx' },
+  { src: 'TVBS', date: '2026-12', title: '2027普發一萬懶人包》全民普發現金時間、領取方式與地方加碼', href: 'https://news.tvbs.com.tw/life/4008896' },
+  { src: '遠見雜誌．UBI Taiwan 專欄', date: '2026-07-29', title: '0～18 歲每月5000！台灣邁向基本收入第一步', href: 'https://www.gvm.com.tw/article/131922' },
+  { src: 'Workforce Development Council of Seattle-King County', date: '2024-03-27', title: 'New Study Reveals Impact of $500 to Fight Poverty in King County', href: 'https://www.seakingwdc.org/latest-news/gbi-report' },
+  { src: '美國國務院歷史文獻辦公室', title: 'The 1928 Red Line Agreement', href: 'https://history.state.gov/milestones/1921-1936/red-line' },
+  { src: '《禮記．禮運》', title: '使老有所終，壯有所用，幼有所長，矜、寡、孤、獨、廢疾者，皆有所養。' },
+];
+
+const title = '青年基本收入：從 18 到 35 歲開始｜UBI Taiwan';
+const description = '青年基本收入是每月 15,515 元、發給 18 到 35 歲台灣公民的定期現金，直接給個人、不問用途、不審查資格。這是 UBI Taiwan 的民間提案：普發現金與 0 到 18 歲的定期現金已經在路上，下一步是陪年輕人走過最需要支撐的那段人生。';
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  headline: title,
+  description,
+  dateModified: UPDATED.iso,
+  author: { '@type': 'NGO', name: 'UBI Taiwan 台灣無條件基本收入協會' },
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.join('') } })),
+});
 ---
 
-<BaseLayout
-  title="青年基本收入：政策方向｜UBI Taiwan"
-  description="UBI Taiwan 主張以 18–35 歲青年作為基本收入在台灣上路的起點。面對 AI 對入門職缺的衝擊、二十年的薪資停滯與全球最低的生育率，我們認為年輕世代最需要、也最能說服社會。"
-  current="policy"
-  ogImage="/images/LINE_ALBUM_UBI-Taiwan-Panel_260131_41.webp"
->
-  <PageHero
-    image="/images/LINE_ALBUM_UBI-Taiwan-Panel_260131_41.webp"
-    alt="2025 BIEN 全球大會現場，UBI Taiwan 成員發表台灣青年基本收入政策提案，投影幕顯示 Youth Basic Income Policy Proposal for Taiwan"
-    eyebrow="實驗與政策"
-    title="青年基本收入：政策方向"
-    lead="實驗能證明基本收入對一個人有沒有用，但要讓它成為制度，得回答另一個問題：如果台灣要開始，該從哪裡開始？我們的答案是年輕世代。"
-    focus="center 40%"
-    width={1280} heightAttr={964}
-  />
+<BaseLayout title={title} description={description} current="policy" ogImage="/images/policy-hero-ubi-taiwan-signs.webp">
+<div class="yp">
 
-  <!-- ── 為什麼是現在 ─────────────────────────────────── -->
-  <section class="section" aria-labelledby="why-title">
-    <div class="container container--narrow">
-      <h2 id="why-title" class="sec-title">為什麼我們開始談政策</h2>
-      <div class="prose">
-        <p>
-          UBI Taiwan 從 2017 年開始推動基本收入，做過遊行、擺攤、出版、國際串聯，
-          也完成了台灣第一場基本收入實驗。這些工作累積了理解與情感上的支持，
-          但要真正改變什麼，還缺一步：進入政策的對話場域。
-        </p>
-        <p>
-          我們必須有意識地從議題倡議走向政策影響。
-          在生成式 AI 爆發性成長、結構性失業與分配失衡同時發生的此刻，
-          「基本收入是否可行」第一次具備了被認真討論的社會條件。
-        </p>
-        <p class="lede">
-          所以我們決定踏出關鍵一步：為台灣量身打造一套青年基本收入的政策論述，
-          讓基本收入成為一個必須被回應的政策選項，而不只是一個理想。
-        </p>
+  <!-- ── 首屏：在地板上找到自己 ── -->
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero__txt">
+      <h1 id="page-title">從 18 到 35 歲，<wbr />讓基本收入在台灣上路</h1>
+      <p>普發一萬證明台灣發得出去，0 到 18 歲的定期現金也已經在路上。<br class="lg" />下一步，是陪年輕人走過最需要支撐的那段人生。</p>
+    </div>
+    <div class="floor" id="floor">
+      <div class="dusk" id="dusk"></div>
+      <p class="think" id="think" aria-live="polite">房租付得起嗎？</p>
+      <svg class="rope" id="rope" aria-hidden="true"><path d="M0 6H4000"></path></svg>
+      <div class="world" id="world" aria-hidden="true">
+        <div class="slabs">{ages.map((a) => <b class={a.c}>{a.n}</b>)}</div>
+        {zone.map((z) => <Fragment><span class={z.c} style={`--at:${z.at}`}><b>{zoneText[z.c][0]}</b> {zoneText[z.c][1]}</span> </Fragment>)}
+      </div>
+      <div class="man" id="man" aria-hidden="true" set:html={figure()} />
+      <input type="range" id="age" min="0" max="53" value="27" aria-label="你的年齡" />
+    </div>
+    <div class="under">
+      <p class="hint" id="hint">按住「往前走」，或左右拖動地板</p>
+      <div class="you">
+        <div class="you__age">
+          <button type="button" id="minus">往回走</button>
+          <span id="ageT" aria-live="polite">你 27 歲</span>
+          <button type="button" id="plus">往前走</button>
+        </div>
+        <p id="ageP">到 35 歲為止，你還有 <strong>9&nbsp;步</strong>要走，腳下只有一條鋼索。<br />我們的提案：每月 <strong>15,515 元</strong>，直接匯給你，把地板鋪上。<br />民間提案，推動中，現在還領不到。</p>
+        <a class="you__go" id="ageGo" href="#mine">月薪 34,000 元，一年多 186,180 元，隔年繳回 0&nbsp;元。<b>換成你的薪水算算看</b></a>
       </div>
     </div>
   </section>
 
-  <!-- ── 執行摘要（引用協會 2026 簡報的深色三欄版式）───── -->
-  <section class="summary" aria-labelledby="sum-title">
-    <div class="container">
-      <p class="summary__eyebrow">Problems &amp; Challenges: Executive Summary</p>
-      <h2 id="sum-title" class="summary__q">台灣社會正在面對什麼？為什麼要談基本收入？</h2>
-
-      <ol class="sum3">
-        {/* ① AI：環圈圖。單一比例值，用環圈最直接 */}
-        <li class="sum" style="background-image: linear-gradient(rgba(10,12,15,.87), rgba(10,12,15,.87)), url('/images/policy-bg/ai.webp')">
-          <p class="sum__en">AI &amp; Robotics</p>
-          <h3 class="sum__t"><span>AI 正在抽掉</span><span>年輕人的第一階</span></h3>
-          <p class="sum__d">入門白領職缺跨產業消失，多數年輕人的職涯階梯正在快速不見。</p>
-
-          <figure class="viz viz--donut">
-            <svg viewBox="0 0 150 150" role="img"
-                 aria-label="環圈圖：入門白領工作中，約 50% 可能在五年內被 AI 取代">
-              <circle class="viz__track" cx="75" cy="75" r="58" />
-              <circle class="viz__arc" cx="75" cy="75" r="58"
-                      stroke-dasharray="182.2 364.4" transform="rotate(-90 75 75)">
-                <title>50%</title>
-              </circle>
-              <text class="viz__big" x="75" y="82" text-anchor="middle">50%</text>
-            </svg>
-            <figcaption>入門白領工作可能在五年內被 AI 取代</figcaption>
-          </figure>
-        </li>
-
-        {/* ② 低薪：長條圖。四個年齡層的同一個指標，長條最好比 */}
-        <li class="sum" style="background-image: linear-gradient(rgba(10,12,15,.87), rgba(10,12,15,.87)), url('/images/policy-bg/wage.webp')">
-          <p class="sum__en">Gen-Hopeless</p>
-          <h3 class="sum__t"><span>經濟成長了，</span><span>薪水沒有</span></h3>
-          <p class="sum__d">實質薪資長期停滯，勞動階級看不到翻轉的希望。</p>
-
-          <figure class="viz">
-            <p class="viz__cap">領不到基本工資的比例</p>
-            <svg viewBox="0 0 260 150" role="img"
-                 aria-label="長條圖：領不到基本工資的勞工比例，25 歲以下 57.0%、30 歲以下 36.8%、35 歲以下 30.5%、全年齡 25.0%">
-              {[
-                { l: '≤25 歲', v: 57.0 },
-                { l: '≤30 歲', v: 36.8 },
-                { l: '≤35 歲', v: 30.5 },
-                { l: '全年齡', v: 25.0 },
-              ].map((d, i) => {
-                const x = 8 + i * 63;
-                const h = (d.v / 60) * 96;
-                return (
-                  <>
-                    <rect class="viz__bar" x={x} y={120 - h} width="34" height={h} rx="4">
-                      <title>{d.l}：{d.v}%</title>
-                    </rect>
-                    <text class="viz__val" x={x + 17} y={120 - h - 7} text-anchor="middle">{d.v}%</text>
-                    <text class="viz__lab" x={x + 17} y="138" text-anchor="middle">{d.l}</text>
-                  </>
-                );
-              })}
-              <line class="viz__base" x1="4" y1="120" x2="256" y2="120" />
-            </svg>
-            <figcaption>越年輕，領不到基本工資的比例越高</figcaption>
-          </figure>
-        </li>
-
-        {/* ③ 少子化：斜線圖。只有頭尾兩個實際數字，就只畫兩點 */}
-        <li class="sum" style="background-image: linear-gradient(rgba(10,12,15,.87), rgba(10,12,15,.87)), url('/images/policy-bg/birth.webp')">
-          <p class="sum__en">Social Crisis</p>
-          <h3 class="sum__t"><span>不是不想生，</span><span>是不敢想</span></h3>
-          <p class="sum__d">連續 67 個月死亡多於出生，年輕人正在放棄婚姻與生育。</p>
-
-          <figure class="viz">
-            <p class="viz__cap">新生兒數（千人）</p>
-            <svg viewBox="0 0 260 150" role="img"
-                 aria-label="斜線圖：新生兒數從 2018 年的 18 萬 1,600 人降至 2025 年的 10 萬 7,800 人，減少四成">
-              <line class="viz__base" x1="30" y1="122" x2="240" y2="122" />
-              <line class="viz__slope" x1="52" y1="30" x2="216" y2="98" />
-              <circle class="viz__dot" cx="52" cy="30" r="6"><title>2018 年 181.6 千人</title></circle>
-              <circle class="viz__dot" cx="216" cy="98" r="6"><title>2025 年 107.8 千人</title></circle>
-              <text class="viz__val" x="52" y="18" text-anchor="middle">181.6</text>
-              <text class="viz__val" x="216" y="88" text-anchor="middle">107.8</text>
-              <text class="viz__lab" x="52" y="140" text-anchor="middle">2018</text>
-              <text class="viz__lab" x="216" y="140" text-anchor="middle">2025</text>
-              <text class="viz__delta" x="134" y="76" text-anchor="middle">▼ 四成</text>
-            </svg>
-            <figcaption>2026 年預計首次跌破十萬人</figcaption>
-          </figure>
-        </li>
-      </ol>
-
-      <p class="summary__src">
-        資料來源：政府公開統計（勞動部、勞退基金、內政部、衛福部、國家發展委員會）
-      </p>
-    </div>
+  <section class="lane sec" id="quick">
+    <h2>我們的提案，五句話講完</h2>
+    <p>基本收入不是基本工資。基本工資是老闆付給員工的最低薪水；基本收入是國家給每個人的生活地板，有沒有工作都一樣。</p>
+    <dl class="spec">
+      <div><dt>給誰</dt><dd>18 到 35 歲的台灣公民，全台約 500 萬人</dd></div>
+      <div><dt>多少</dt><dd>每月 15,515 元，以政府公告的臺灣省最低生活費為基準</dd></div>
+      <div><dt>怎麼給</dt><dd>定期、現金、直接給個人，不問用途，不審查資格</dd></div>
+      <div><dt>錢從哪來</dt><dd>調整偏低的資本與土地稅負、開闢新財源，再依所得在隔年報稅時回徵</dd></div>
+      <div><dt>和政府的關係</dt><dd>把 0 到 18 歲的定期現金，延伸到 35 歲</dd></div>
+    </dl>
+    <p>這是民間提案，現在還不能領。下一步，是讓它走進 2028 年前的政策對話。</p>
   </section>
 
-  <!-- ── 三個問題的詳述 ───────────────────────────────── -->
-  <section class="section section--subtle" aria-labelledby="challenge-title">
-    <div class="container">
-      <h2 id="challenge-title" class="sec-title">這三件事，其實是同一個結構</h2>
-      <p class="sec-lead">
-        它們各自都被討論過，但承受最重的是同一群人：剛進入職場、正在決定要不要成家的年輕世代。
-      </p>
-
-      <ol class="challenges">
-        {challenges.map((c) => (
-          <li class={`ch ch--${c.key}`}>
-            <div class="ch__head">
-              <span class="ch__n" aria-hidden="true">{c.n}</span>
-              <div>
-                <h3 class="ch__title">{c.title}</h3>
-                <p class="ch__lede">{c.lede}</p>
-              </div>
-            </div>
-            <div class="ch__body">
-              <div class="ch__prose">
-                {c.body.map((p) => <p>{p}</p>)}
-              </div>
-              <figure class={`mini mini--${c.key}`} data-anim>
-                {c.key === 'ai' && (
-                  <svg viewBox="0 0 150 150" role="img"
-                       aria-label="環圈圖：入門白領工作中，約 50% 可能在五年內被 AI 取代">
-                    <circle class="mini__track" cx="75" cy="75" r="58" />
-                    <circle class="mini__arc" cx="75" cy="75" r="58"
-                            stroke-dasharray="182.2 364.4" transform="rotate(-90 75 75)">
-                      <title>50%</title>
-                    </circle>
-                    <text class="mini__big" x="75" y="83" text-anchor="middle">50%</text>
-                  </svg>
-                )}
-
-                {c.key === 'wage' && (
-                  <svg viewBox="0 0 260 150" role="img"
-                       aria-label="長條圖：領不到基本工資的勞工比例，25 歲以下 57.0%、30 歲以下 36.8%、35 歲以下 30.5%、全年齡 25.0%">
-                    {[
-                      { l: '≤25 歲', v: 57.0 },
-                      { l: '≤30 歲', v: 36.8 },
-                      { l: '≤35 歲', v: 30.5 },
-                      { l: '全年齡', v: 25.0 },
-                    ].map((d, i) => {
-                      const x = 8 + i * 63;
-                      const h = (d.v / 60) * 96;
-                      return (
-                        <>
-                          <rect class="mini__bar" x={x} y={120 - h} width="34" height={h} rx="4"
-                                style={`--d:${i * 110}ms`}>
-                            <title>{d.l}：{d.v}%</title>
-                          </rect>
-                          <text class="mini__val" x={x + 17} y={120 - h - 7} text-anchor="middle"
-                                style={`--d:${i * 110 + 260}ms`}>{d.v}%</text>
-                          <text class="mini__lab" x={x + 17} y="138" text-anchor="middle">{d.l}</text>
-                        </>
-                      );
-                    })}
-                    <line class="mini__base" x1="4" y1="120" x2="256" y2="120" />
-                  </svg>
-                )}
-
-                {c.key === 'birth' && (
-                  <svg viewBox="0 0 260 150" role="img"
-                       aria-label="斜線圖：新生兒數從 2018 年的 18 萬 1,600 人降至 2025 年的 10 萬 7,800 人，減少四成">
-                    <line class="mini__base" x1="30" y1="122" x2="240" y2="122" />
-                    <line class="mini__slope" x1="52" y1="30" x2="216" y2="98" />
-                    <circle class="mini__dot" cx="52" cy="30" r="6" style="--d:0ms"><title>2018 年 181.6 千人</title></circle>
-                    <circle class="mini__dot" cx="216" cy="98" r="6" style="--d:700ms"><title>2025 年 107.8 千人</title></circle>
-                    <text class="mini__val" x="52" y="18" text-anchor="middle" style="--d:200ms">181.6</text>
-                    <text class="mini__val" x="216" y="88" text-anchor="middle" style="--d:820ms">107.8</text>
-                    <text class="mini__lab" x="52" y="140" text-anchor="middle">2018</text>
-                    <text class="mini__lab" x="216" y="140" text-anchor="middle">2025</text>
-                    <text class="mini__delta" x="134" y="76" text-anchor="middle" style="--d:980ms">▼ 四成</text>
-                  </svg>
-                )}
-
-                <figcaption class="mini__cap">
-                  <b>{c.stat.v}{c.stat.unit}</b>
-                  <span>{c.stat.l}</span>
-                </figcaption>
-              </figure>
-            </div>
-            {c.chart === 'multiple' && (
-              <figure class="bigviz">
-                <p class="bigviz__cap">近二十年（2003–2025）的成長倍數</p>
-                <svg viewBox="0 0 640 210" role="img"
-                     aria-label="長條圖：2003 至 2025 年間，台灣股市指數成長 6.4 倍、房價指數 4.1 倍、實質人均 GDP 2.3 倍，實質經常性薪資僅 1.02 倍、幾乎沒有成長">
-                  {[
-                    { l: '台灣股市指數', v: 6.4, note: null },
-                    { l: '房價指數', v: 4.1, note: null },
-                    { l: '實質人均 GDP', v: 2.3, note: null },
-                    { l: '實質經常性薪資', v: 1.02, note: '幾乎沒有成長' },
-                  ].map((d, i) => {
-                    const y = 14 + i * 48;
-                    const w = (d.v / 7) * 390;
-                    return (
-                      <>
-                        <text class="bigviz__lab" x="0" y={y + 21}>{d.l}</text>
-                        <rect class="bigviz__bar" x="152" y={y} width={w} height="30" rx="4">
-                          <title>{d.l}：{d.v} 倍</title>
-                        </rect>
-                        <text class="bigviz__val" x={152 + w + 12} y={y + 21}>{d.v} 倍</text>
-                        {d.note && (
-                          <text class="bigviz__note" x={152 + w + 84} y={y + 21}>{d.note}</text>
-                        )}
-                      </>
-                    );
-                  })}
-                </svg>
-                <figcaption>
-                  股市、房價、人均產值都在成長，只有薪水停在原地，二十年間僅成長 2.3%。
-                  <span class="chart__src">
-                    數據出自 UBI Taiwan 於 2026 年 BIEN 多倫多大會發表的青年基本收入政策提案。
-                  </span>
-                </figcaption>
-              </figure>
-            )}
-            {c.chart === 'budget' && (
-              <figure class="bigviz">
-                <p class="bigviz__cap">以 2018 年為 100 的指數變化</p>
-                <svg viewBox="0 0 640 232" role="img"
-                     aria-label="斜線圖：以 2018 年為基準 100，少子化年度預算到 2025 年上升到 488，同期生育率下降到 66">
-                  <line class="bigviz__base" x1="118" y1="198" x2="470" y2="198" />
-                  <text class="bigviz__lab" x="118" y="220" text-anchor="middle">2018</text>
-                  <text class="bigviz__lab" x="470" y="220" text-anchor="middle">2025</text>
-                  <text class="bigviz__lab" x="110" y="166" text-anchor="end">100</text>
-
-                  <line class="bigviz__line is-budget" x1="118" y1="162" x2="470" y2="28" />
-                  <circle class="bigviz__dot is-budget" cx="118" cy="162" r="7"><title>2018 年 指數 100</title></circle>
-                  <circle class="bigviz__dot is-budget" cx="470" cy="28" r="7"><title>2025 年 指數 488</title></circle>
-                  <text class="bigviz__series is-budget" x="484" y="26">少子化預算 488</text>
-                  <text class="bigviz__note" x="484" y="44">257 億 → 1,254 億元</text>
-
-                  <line class="bigviz__line is-birth" x1="118" y1="162" x2="470" y2="184" />
-                  <circle class="bigviz__dot is-birth" cx="470" cy="184" r="7"><title>2025 年 指數 66</title></circle>
-                  <text class="bigviz__series is-birth" x="484" y="182">生育率 66</text>
-                  <text class="bigviz__note" x="484" y="200">1.06 → 0.695</text>
-                </svg>
-                <figcaption>
-                  預算成長到將近五倍，生育率仍然下降三成五。問題不在補助的多寡。
-                  <span class="chart__src">
-                    兩個指標單位不同，因此同以 2018 年為 100 換算成指數並列，避免雙軸造成誤讀。
-                    數據出自 UBI Taiwan 2026 年 BIEN 全球大會提案簡報。
-                  </span>
-                </figcaption>
-              </figure>
-            )}
-          </li>
-        ))}
-      </ol>
+  <!-- ── 頂端導覽：五章的名稱與閱讀進度，右邊的「目錄」展開到每一段 ── -->
+  <div class="rule" id="rule">
+    <div class="rule__in">
+      <nav class="chap" id="chap" aria-label="章節">
+        {chapters.map((c) => <a href={`#${c.id}`}><span class="chap__l">{c.name}</span><span class="chap__s">{c.short}</span><i></i></a>)}
+      </nav>
+      <button type="button" id="tocBtn" aria-expanded="false" aria-controls="toc"><span id="now">目錄</span></button>
     </div>
+    <nav class="toc" id="toc" aria-label="本頁目錄" hidden>
+      <div class="toc__in">
+        {chapters.map((c) => <div><a class="h" href={`#${c.id}`}>{c.name}</a> {c.links.map(([href, text]) => <Fragment><a href={href}>{text}</a> </Fragment>)}</div>)}
+      </div>
+    </nav>
+  </div>
+
+  <!-- ══ 第一幕：挑戰 ══ -->
+  <section class="dark lane sec sec--chart" id="act1" data-name="挑戰">
+    <h2>經濟創新高，<wbr />年輕人為什麼無感？</h2>
+    <p>2026 年，台灣經濟交出近半世紀最亮眼的成績單。但成長，沒有落到多數人身上。</p>
+    <figure class="chartbox">
+      <div class="trio">
+        <div><b>8.94%</b><span>2025 年<br />經濟成長</span></div>
+        <div class="y"><b>1.4%</b><span>2025 年經常性薪資<br />成長，扣除物價後</span></div>
+        <div class="y"><b>近七成</b><span>的人，薪水<br />低於平均</span></div>
+      </div>
+      <figcaption>2026 年預測成長 13.28%&#8288;<sup><a href="#ref-1" id="fn-1">[1]</a></sup>，2027 年台經院預測 6.45%&#8288;<sup><a href="#ref-2" id="fn-2">[2]</a></sup>。資料：行政院主計總處。<a href="/policy/data/#growth">逐季數字</a></figcaption>
+    </figure>
+    <p>這種「數字很好、生活很難」的落差，有人稱為台灣病&#8288;<sup><a href="#ref-3" id="fn-3">[3]</a></sup>。它落在年輕人身上，又疊上 AI 衝擊與少子化，成為三個同時發生的挑戰。</p>
+
+    <p class="kicker" id="c1" data-name="挑戰 1．AI 與機器人">挑戰 1．AI 與機器人</p>
+    <h3>職涯階梯正在消失</h3>
+    <p>AI 取代的不只是重複性勞動，還有年輕人入行的那一階。文書、行政、資料彙整，過去是新鮮人學本事的位置，也是業界預測 AI 最先接手的工作。</p>
+    <figure class="chartbox">
+      <h4>AI 搶白領的工作，跟剛畢業的人有什麼關係？</h4>
+      <p class="ans"><b>關係最大。</b>10 個大學畢業的新鮮人，<wbr />8&nbsp;個從這一階開始。</p>
+      <svg id="stairs" role="img" aria-label="一道階梯，最底下那一階是虛線，標示入門白領工作。階梯前站著 10 個人，其中 8 個以金色標示，代表大學以上學歷新鮮人超過八成的第一份工作是白領。"></svg>
+      <figcaption>第一份工作是白領的比例：全體新鮮人超過六成，大學以上學歷超過八成。資料：<cite>遠見雜誌</cite> UBI Taiwan 專欄推估，非官方統計&#8288;<sup><a href="#ref-4" id="fn-4">[4]</a></sup>。</figcaption>
+    </figure>
+    <p>Anthropic 執行長 Dario Amodei 預測：一到五年內，AI 可能取代一半的入門白領工作&#8288;<sup><a href="#ref-5" id="fn-5">[5]</a></sup>。這是業界領袖的預測，不是統計。科技巨頭與資本已經為那個未來做好準備，大多數人準備好了嗎？我們還有選擇嗎？</p>
+    <details>
+      <summary>三位 AI 領袖說了什麼</summary>
+      <div class="more">
+        <dl>
+          <div><dt>Dario Amodei，Anthropic 共同創辦人暨執行長</dt><dd><ul>
+            <li>一到五年內，AI 可能取代一半的入門白領工作，失業率可能升到 10% 至 20%（2025 年 5 月 28 日，Axios 專訪）</li>
+            <li>AI 距離處理大部分端到端軟體工程，只剩 6 到 12 個月（2026 年 1 月 20 日，世界經濟論壇年會座談）</li>
+            <li>假想情境：2027 年前後，資料中心裡出現 5,000 萬個比諾貝爾獎得主更有能力、速度是人類 100 倍的 AI，組成「天才之國」（2026 年 1 月，個<span class="nb">人文章） <mark class="ck">待核實</mark></span></li>
+          </ul></dd></div>
+          <div><dt>Elon Musk，Tesla、SpaceX 創辦人</dt><dd>2026 年 7 月 23 日，《經濟學人》訪問<ul>
+            <li>超級人工智慧可能在 5 到 10 年內出現</li>
+            <li>在「富足時代」，金錢不再重要</li>
+            <li>工作將會變成選項</li>
+          </ul></dd></div>
+          <div><dt>黃仁勳，輝達創辦人暨執行長</dt><dd>2026 年 5 月 27 日，輝達台灣總部預定地演說<ul>
+            <li>台灣是 AI 的「震央」</li>
+            <li>新總部「NVIDIA Constellation」2026 年底動工、2030 年啟用，可容納 4,000 名員工</li>
+            <li>每年在台灣供應鏈的採購支出約 1,000 億美元，未來朝 1,500 億美元成長</li>
+          </ul></dd></div>
+        </dl>
+        <p>由 UBI Taiwan 依公開演說與媒體訪談摘譯。</p>
+      </div>
+    </details>
+
+    <p class="kicker" id="c2" data-name="挑戰 2．世代無望">挑戰 2．世代無望</p>
+    <h3>成長沒有流進薪水</h3>
+    <p>AI 還沒來之前，薪水就已經停了二十年。勞動階級看不到翻身的希望。</p>
   </section>
 
-  <!-- ── 政策方向 ─────────────────────────────────────── -->
-  <section class="section" aria-labelledby="dir-title">
-    <div class="container">
-      <p class="eyebrow">政策方向</p>
-      <h2 id="dir-title" class="sec-title">為什麼從 18 到 35 歲開始</h2>
-
-      <div class="beach">
-        <div class="beach__text">
-          <p>
-            基本收入不可能一步到位。要讓它真的上路，需要一個最有說服力、
-            也最務實的起點。我們認為那個起點是年輕世代。
-          </p>
-          <p>
-            理由不是偏好，而是資料指向同一群人：
-            AI 衝擊最先打掉的是入門職缺，低薪比例最高的是 25 歲以下，
-            而 18 到 35 歲同時是決定要不要成家、生養、承擔風險的年紀。
-            三個問題在同一個年齡層交會。
-          </p>
-          <p class="beach__punch">
-            先從這裡開始，不是因為其他人不重要，
-            而是因為這是最能讓社會看見基本收入為什麼必要的地方。
-          </p>
+  <!-- 釘住的長圖：簡報 p9–p13 是同一張折線圖逐步拉近，這裡用捲動重現 -->
+  <section class="scrolly" id="line" data-name="挑戰 2．世代無望" aria-label="一條線看 45 年的薪水">
+    <div class="stage">
+      <div class="caps">
+        <div class="cap on"><h3>這條線，是台灣人 45 年的薪水</h3><p>扣掉物價之後，1980 到 2025 年，實質經常性薪資增為 <b class="kw">2.6 倍</b>。看起來有在往上走。</p></div>
+        <div class="cap"><h3>同一段時間，經濟長成了 8.3 倍</h3><p>實質人均 GDP 增為 <b>8.3 倍</b>，薪水只有 <b class="kw">2.6 倍</b>。還沒扣掉物價的名目數字，更是 14.3 倍。薪資的成長，遠遠落後經濟。</p></div>
+        <div class="cap"><h3>拉近到 2003&nbsp;年之後，<wbr />薪水停在原地</h3><p>股市增為 <b>6.4 倍</b>，房價 4.1 倍，薪水只有 <b class="kw">1.02 倍</b>&#8288;<sup><a href="#ref-6" id="fn-6">[6]</a></sup>。資產在成長，只是不成長在薪水上。</p></div>
+        <div class="cap"><h3>股市創新高，我的薪水會跟著漲嗎？</h3><p><b class="kw">多半不會。</b>股市的錢集中在半導體，但每 100 個勞工，只有 7 個在這一行上班。對這 7 個人是好消息；對另外 93 個人，多半是別人的好消息。</p></div>
+        <div class="cap"><h3 id="myH">你成年後，都活在這段平線上</h3><p id="myP">2003 到 2025 年，扣掉物價後，台灣的平均薪水幾乎沒有動。今天 18 到 35 歲的人，成年後的每一年都在這段平線上。</p></div>
+      </div>
+      <div class="plot">
+        <svg id="long" role="img" aria-label="1980 到 2025 年實質經常性薪資、實質人均 GDP、名目人均 GDP 折線圖，並拉近到 2003 到 2025 年，加入股價指數與房價指數。逐年數值見數據與來源頁。"></svg>
+        <div class="waf" id="waf" aria-hidden="true">
+          <div>
+            <h4>如果台股總共是 100 元</h4>
+            <div class="waf__grid coins">{hundred.map((i) => <i class={i < 57 ? 'on' : undefined} style={`--n:${i}`}></i>)}</div>
+            <p><b>57 元</b> 在半導體與 IC <small>台積電一家 45 元，<br />電子類股合計 80 元</small></p>
+          </div>
+          <div>
+            <h4>如果全台勞工是 100 個人</h4>
+            <div class="waf__grid folk">{hundred.map((i) => <i class={i < 7 ? 'on' : undefined} style={`--n:${i}`}></i>)}</div>
+            <p><b>7 個人</b> 在這一行上班 <small>台積電占 0.7%，<br />不到 1 個人</small></p>
+          </div>
         </div>
-        <ul class="dirs">
-          {directions.map((d) => (
-            <li class="dir">
-              <h3 class="dir__t">{d.t}</h3>
-              <p class="dir__d">{d.d}</p>
-            </li>
+        <div class="tip" id="tip"></div>
+      </div>
+      <p class="stage__src" id="srcL">資料：勞動部、行政院主計總處、臺灣證券交易所。</p>
+      <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="dark lane sec">
+    <h3 id="pay" data-name="挑戰 2．年輕人的薪水">剛入行的那幾年，薪水最薄</h3>
+    <p>未滿 25 歲的勞工，有 57% 的月提繳工資在 28,800 元以下，也就是最低工資上下或更低。部分原因可能是部分工時與學生打工：年輕人拿到的工作，很多並不完整。如果這樣的零成長，還被美化成好消息呢？</p>
+    <figure class="chartbox">
+      <h4>年輕人的薪水，真的比別人低嗎？</h4>
+      <p class="ans"><b>越年輕，越低。</b>未滿 25 歲，每 10 個人有近 6&nbsp;個領最低工資上下或更低，是全體勞工的兩倍多。</p>
+      <p class="how">每一排是 10 個人。亮起來的，是領最低工資上下或更低的人</p>
+      <div class="rows" id="payBars">
+        <div class="hi" style="--v:57%"><span>未滿 25 歲</span> <i></i> <b>57.0%</b></div>
+        <div style="--v:36.8%"><span>未滿 30 歲</span> <i></i> <b>36.8%</b></div>
+        <div style="--v:30.5%"><span>未滿 35 歲</span> <i></i> <b>30.5%</b></div>
+        <div class="ref" style="--v:25%"><span>全體勞工</span> <i></i> <b>25.0%</b></div>
+      </div>
+      <figcaption>指勞退月提繳工資在 28,800 元以下，2025 年底；當年最低工資是 28,590 元。三組是累計，未滿 30 歲包含未滿 25 歲；單看 25 到 29 歲是 24.3%，30 到 34 歲是 21.0%。資料：勞動部《勞動統計年報》表 5-13，勞工退休金新制提繳人數。</figcaption>
+    </figure>
+
+    <h3 id="gap" data-name="挑戰 2．貧富差距">最富的兩成家庭，<wbr />家產是最窮兩成的 66.9&nbsp;倍</h3>
+    <p>這是全台灣家庭之間的財富差距。</p>
+    <figure class="duo">
+      <div class="hi"><span>最窮兩成家庭</span><div><i style="width:1.5%"></i><b>約 77 萬元</b></div></div>
+      <div><span>最富兩成家庭</span><div><i style="width:100%"></i><b>5,100 萬元以上</b></div></div>
+      <figcaption>2021 年，平均每戶家產。資料：行政院主計總處。1991 年是 16.8 倍，<a href="/policy/data/#wealth">兩次調查方法不同</a>。</figcaption>
+    </figure>
+
+    <p class="kicker" id="c3" data-name="挑戰 3．社會危機">挑戰 3．社會危機</p>
+    <h3>不是不想生，是不敢想</h3>
+    <p>2025 年台灣的總生育率是 0.695，比韓國還低，是主要國家中最低。2018 年以來，出生人數少了四成，光是 2024 到 2025 年就少了兩成。</p>
+    <figure class="chartbox">
+      <h4>孩子變少，有多快？</h4>
+      <p class="ans"><b>十年，少了一半。</b>2015 年能坐滿 10 間教室的新生兒，2025 年只坐滿 5&nbsp;間。2026 年，出生人數確定跌破 10 萬。</p>
+      <p class="how">每年出生人數，萬人；2026 年為 1 到 11 月累計</p>
+      <svg id="birth" role="img" aria-label="出生人數從 2015 年 21.36 萬人降到 2025 年 10.78 萬人；2026 年 1 到 11 月累計 8.54 萬人。"></svg>
+      <figcaption>截至 2026 年 11 月，死亡多於出生已連續 71 個月&#8288;<sup><a href="#ref-7" id="fn-7">[7]</a></sup>。資料：內政部戶政司，2015 年到 2026 年 11 月。<a href="/policy/data/#people">自然增加率與高齡人口</a></figcaption>
+    </figure>
+    <p>政府不是沒有行動，預算年年增加。只是現有補助多半跟著身分或附帶條件。年輕人缺的是對整段人生的預期：房租付得起嗎、轉職撐得住嗎、生了孩子之後還有沒有餘裕。生活本身沒有餘裕，生養下一代就不會進入選項。</p>
+    <figure class="chartbox">
+      <h4>政府花了更多錢，孩子有變多嗎？</h4>
+      <p class="ans"><b>沒有，還更少。</b>預算增為 4.9 倍，生育率卻少了三分之一，離人口不減少的水準越來越遠。</p>
+      <svg id="tfr" role="img" aria-label="因應少子化的年度預算從 2018 年 257 億元增加到 2025 年 1,254 億元；同期總生育率從 1.06 降到 0.695。"></svg>
+      <figcaption>生育率是平均每位女性一生生幾個孩子（總生育率）；2.1 是讓人口不減少的替代水準。資料：衛生福利部、國家發展委員會，2018 到 2025 年。<span class="nb">預算數字 <mark class="ck">待核實</mark></span></figcaption>
+    </figure>
+
+    <h3 id="last" data-name="挑戰 3．最後一批敢生的世代">也許，我們正失去<wbr />最後一批「敢生」的世代</h3>
+    <p>現在 26 到 35 歲的青年，出生在每年約 30 萬名新生兒的 1990 年代，是台灣最後一波人數相對多的世代&#8288;<sup><a href="#ref-8" id="fn-8">[8]</a></sup>。如果在他們能生育的這幾年，我們沒有給足支持，18 年後，就算政府端出再大誠意的獎勵政策，也可能面臨「無人可生」。</p>
+    <figure class="chartbox">
+      <h4>等 18 年後再來鼓勵生育，來得及嗎？</h4>
+      <p class="ans"><b>會難得多。</b>到時候 26 到 35 歲的人，會比現在少三分之一以上。</p>
+      <svg id="cohort" role="img" aria-label="1991 到 2025 年每年出生人數。現在 26 到 35 歲的人，出生時平均每年 31.3 萬人；18 年後的 26 到 35 歲，出生時平均每年 19.9 萬人，少了 36%；2025 年出生 10.8 萬人。"></svg>
+      <figcaption>每年出生人數，依出生年推算年齡，未計入死亡與遷移。1991 到 2000 年平均 31.3 萬人，2009 到 2018 年平均 19.9 萬人。資料：內政部戶政司，1991 到 2025 年。<a href="/policy/data/#people">逐年數值</a></figcaption>
+    </figure>
+    <p>兒少帳戶的美意，是讓孩子滿 18 歲時有一筆起步的資金。但在那之前，孩子要先能誕生。<strong>政府應該現在就開始投資未來孩子的爸媽，也就是現在的青年，讓未來的孩子能誕生在這座美麗寶島，讓兒少帳戶的美意，真正成為下一代的成年禮。</strong></p>
+  </section>
+
+  <section class="climax" id="same" data-name="挑戰">
+    <p class="big">三件事，<wbr />壓在同一群人身上。</p>
+    <p class="visually-hidden">AI 搶工作、薪水漲不動、不敢想成家，同時壓在 18 到 35 歲的人身上。</p>
+    <Strip id="sameS" dark load>
+      <svg class="rocks" viewBox="0 0 620 236">
+        <g class="rock r1">
+          <path class="m" d="M14 230L6 186L34 140L96 118L190 112L262 128L300 168L304 230Z" />
+          <path class="h" d="M34 140L96 118L190 112L262 128L214 146L110 150Z" />
+          <path class="s" d="M262 128L300 168L304 230H248L236 176L214 146Z" />
+          <path class="c" d="M110 150L102 162M36 230L44 217" />
+          <text x="130" y="206">AI 搶工作</text>
+        </g>
+        <g class="rock r2">
+          <path class="m" d="M316 230L314 170L346 130L420 114L520 118L586 142L612 190L606 230Z" />
+          <path class="h" d="M346 130L420 114L520 118L586 142L530 154L400 150Z" />
+          <path class="s" d="M586 142L612 190L606 230H556L548 184L530 154Z" />
+          <path class="c" d="M400 150L392 162M344 230L350 219" />
+          <text x="436" y="206">薪水漲不動</text>
+        </g>
+        <g class="rock r3">
+          <path class="m" d="M150 116L136 76L168 30L250 8L372 4L452 28L482 74L470 116Z" />
+          <path class="h" d="M168 30L250 8L372 4L452 28L392 44L236 46Z" />
+          <path class="s" d="M452 28L482 74L470 116H420L412 72L392 44Z" />
+          <path class="c" d="M236 46L229 56M178 116L185 105" />
+          <text x="292" y="96">不敢想成家</text>
+        </g>
+      </svg>
+    </Strip>
+    <div class="zones">
+      <div><b>0 到 18 歲</b>政府開始鋪了</div>
+      <div><b>18 到 35 歲</b>腳下只有一條鋼索</div>
+      <div><b>36 歲以後</b>長期目標</div>
+    </div>
+  </section>
+  <div class="dark after lane">
+    <p>剛進入職場、正在決定要不要成家的年輕世代，不一定最窮，但最早承受這些結構變動的後果&#8288;<sup><a href="#ref-9" id="fn-9">[9]</a></sup>。行為科學稱為「隧道視野」：資源匱乏的人只能看眼前，沒有安全網，就很難為長遠打算。<strong>年輕人需要的，是一段能轉職、進修、甚至失敗的餘裕。</strong></p>
+  </div>
+
+  <!-- ══ 第二幕：政策框架 ══ -->
+  <section class="fill" id="act2" data-name="政策框架">
+    <div class="lane">
+      <h2>把 0 到 18 歲的定期現金，<wbr />延伸到&nbsp;35&nbsp;歲</h2>
+      <p class="fill__lead">聽到「無條件發錢」，多數人的第一個反應是「做得到嗎」。看台灣這幾年自己做過的事，答案已經寫在那裡。</p>
+    </div>
+    <Strip id="fillS" crew={[0.1, 0.3, 0.5, 0.7, 0.9]} text="每月 15,515 元" />
+    <div class="zones">
+      <div><b>0 到 18 歲</b>朝野都已提出</div>
+      <div><b>18 到 35 歲</b>把地板接下去鋪</div>
+      <div><b>36 歲以後</b>長期目標</div>
+    </div>
+  </section>
+
+  <section class="lane sec">
+    <h3 id="onway" data-name="政策．已經走在路上">台灣其實已經走在路上</h3>
+    <p>這些政策出自不同政黨，方向卻一致：用現金、直接、不審查用途。我們很肯定這一點。</p>
+    <ol class="steps">
+      <li><b class="steps__y">2023</b><div><strong>普發 6,000 元 <small>已發放</small></strong>超過 99% 的人領取。直接給現金，跟過去的消費券、振興券都不一樣。</div></li>
+      <li><b class="steps__y">2025</b><div><strong>普發 10,000 元 <small>已發放</small></strong>領取率 99.14%。從朝野對峙走到全民共識&#8288;<sup><a href="#ref-10" id="fn-10">[10]</a></sup>。</div></li>
+      <li><b class="steps__y">2026</b><div><strong>朝野都提出 0 到 18 歲的定期現金 <small>推動中</small></strong>行政院編列每月 5,000 元的成長津貼；立法院三讀《臺灣兒少成長及未來帳戶條例》。兩個版本仍待協商&#8288;<sup><a href="#ref-11" id="fn-11">[11]</a></sup>。</div></li>
+      <li><b class="steps__y">2027</b><div><strong>「AI 紅利全民共享」普發 10,000 元 <small>規劃中</small></strong>行政院已編列，仍待總預算通過&#8288;<sup><a href="#ref-12" id="fn-12">[12]</a></sup>。</div></li>
+    </ol>
+    <p>還缺兩件事：普發還不是定期的；0 到 18 歲的方案，還沒涵蓋成年之後&#8288;<sup><a href="#ref-13" id="fn-13">[13]</a></sup>。<strong>未婚、沒有孩子的年輕人，也應該是政府關心的對象。</strong></p>
+    <details>
+      <summary>成長津貼怎麼發，為什麼說它是青年基本收入的前一段</summary>
+      <div class="more">
+        <p>基本收入來得比我們想的更快。以行政院規劃的成長津貼為例，每月 5,000 元，依年齡分三段：0 到 6 歲 100% 發放現金，減輕育兒成本；6 到 18 歲一半發放現金，一半存入成長投資帳戶，鎖定到 18 歲；滿 18 歲帳戶解鎖，支持升學、職業訓練或創業。行政院規劃 2027 年上路；立法院三讀的版本，行政院未副署。</p>
+        <p>政府提出每年約 3,800 億元的人口對策，其中新增約 2,050 億元，主要用於成長津貼；大規模的定期現金已經進入預算討論。今天支持年輕父母，同時為孩子存下明天的起步資金。我們期待台灣朝更完整的青年基本收入（18 到 35 歲）前進，回應年輕人面對的低薪、高房價與 AI 衝擊。</p>
+      </div>
+    </details>
+
+    <h3 id="answer" data-name="政策．回應三個挑戰">一份地板，同時回應三個挑戰</h3>
+    <p>三個挑戰都指向同一件事：既有的社會安全網，接不住 AI 時代的變動。</p>
+    <div class="tri">
+      <div><span>AI 自動化，入門職缺減少</span><h4>撐過轉職的那幾個月</h4><p>有時間培養難以被取代的能力，在職涯早期累積關鍵經驗。</p></div>
+      <div><span>財富集中，實質薪資停滯</span><h4>敢換跑道，敢創業</h4><p>不靠家底也能承擔風險，促進社會流動與世代公平。</p></div>
+      <div><span>育兒負擔沉重，生育率下降</span><h4>重新想像成家</h4><p>年輕父母的「照顧安全網」，重建對長期人生規劃的信心。</p></div>
+    </div>
+    <details>
+      <summary>完整的七項作用</summary>
+      <div class="more"><dl>
+        <div><dt>AI 自動化</dt><dd><ul><li>提供轉職期間的財務緩衝與穩定。</li><li>讓人有餘裕培養與 AI 協作、跨領域、有創造力等難以被取代的能力。</li><li>在職涯早期累積關鍵技能與經驗，加速職涯發展。</li></ul></dd></div>
+        <div><dt>財富不均</dt><dd><ul><li>讓年輕人敢承擔風險、轉換跑道與創新創業。</li><li>促進社會流動，實現世代公平。</li></ul></dd></div>
+        <div><dt>少子化</dt><dd><ul><li>直接減輕育兒的經濟壓力，成為年輕父母的「照顧安全網」。</li><li>重建年輕人對未來、成家與長期人生規劃的信心。</li></ul></dd></div>
+      </dl></div>
+    </details>
+    <details>
+      <summary>打造 AI 的人，也在談紅利怎麼分</summary>
+      <div class="more">
+        <p>談這件事的，已經不只是社運團體與學者，也包括打造 AI 的人。</p>
+        <dl>
+          <div><dt>Elon Musk，Tesla、SpaceX 創辦人</dt><dd>AI 與機器人會創造大量剩餘的商品與服務，帶來前所未有的富足與「全民高收入」。</dd></div>
+          <div><dt>Sam Altman，OpenAI 共同創辦人</dt><dd>政府應該對 AI 課稅、成立主權基金，讓公民成為 AI 公司的股東。</dd></div>
+          <div><dt>Bill Gates，微軟共同創辦人</dt><dd>既然我們對人類勞工課稅，未來考慮怎麼對 AI 與機器人課稅，是很自然的事。</dd></div>
+        </dl>
+        <p>以上為 UBI Taiwan 依公開發言摘譯，非逐字引述；三人對基本收入的立場並不相同。日<span class="nb">期與場合 <mark class="ck">待核實</mark></span></p>
+      </div>
+    </details>
+
+    <h3 id="five" data-name="政策．五個條件">用五個條件來看，還缺哪一格</h3>
+    <p>依基本收入全球網絡（BIEN）的定義，基本收入同時符合五個條件。我們用同一把尺，看政府的政策，也看我們自己的提案。</p>
+    <div>
+      <table class="mx">
+        <caption>各項政策符合五個條件的程度</caption>
+        <thead><tr><th scope="col">政策</th>{pillars.map((p) => <th scope="col">{p}</th>)}</tr></thead>
+        <tbody>
+          {score.map((r) => (
+            <tr class:list={[{ us: r.us }]}>
+              <th scope="row">{r.t} <small>{r.d}</small></th>
+              {[...r.s].map((k) => <td><i class:list={['d', k !== 'n' && k]}></i><span class="visually-hidden">{mark[k]}</span></td>)}
+            </tr>
           ))}
-        </ul>
-      </div>
+        </tbody>
+      </table>
+      <p class="key" aria-hidden="true"><span><i class="d y"></i>做到</span><span><i class="d h"></i>部分</span><span><i class="d"></i>尚未</span></p>
     </div>
-  </section>
+    <p>普發現金缺的是定期，0 到 18 歲的兩個版本缺的是成年之後。青年基本收入五項做到四項，「人人皆有」先從 18 到 35 歲開始。這是我們提出的第一階段，不是終點。</p>
+    <details>
+      <summary>「部分」和「尚未」的理由</summary>
+      <div class="more"><dl>
+        <div><dt>普發現金</dt><dd>定期發放：看當年預算。</dd></div>
+        <div><dt>成長津貼</dt><dd>現金給付：6 歲起一半存入專戶。以個人為單位：由家長代領。人人皆有：限 0 到 18 歲。</dd></div>
+        <div><dt>兒少未來帳戶條例</dt><dd>現金給付：7 歲起一半存入帳戶。以個人為單位：由家長代領。人人皆有：限 0 到 18 歲。</dd></div>
+        <div><dt>青年基本收入</dt><dd>人人皆有：先從 18 到 35 歲開始。</dd></div>
+      </dl></div>
+    </details>
 
-  <!-- ── 台灣其實已經在路上 ───────────────────────────── -->
-  <section class="section section--muted" aria-labelledby="onpath-title">
-    <div class="container container--narrow">
-      <h2 id="onpath-title" class="sec-title">台灣其實已經走在路上</h2>
-      <div class="prose">
-        <p>
-          聽到「無條件發錢」，多數人的第一個反應是「做得到嗎」。
-          但如果看台灣自己做過的事，會發現答案已經寫在那裡了。
-        </p>
-        <p>
-          政府正在推動的 <strong>0 至 18 歲育兒津貼</strong>，
-          是定期、每月、以個人為單位、不審查用途地發放給所有未成年國民。這在制度設計上，已經是一種未成年版的基本收入。
-        </p>
-        <p>
-          而 2023 與 2025 兩次全民普發現金，<strong>領取率都超過 99%</strong>。
-          這證明台灣具備大規模、高效率、低門檻的發放能力，
-          而且民眾對這種形式並不陌生。
-        </p>
-        <p class="lede">
-          所以真正的問題不是「做不做得到」，
-          而是「要不要延伸到成年之後、最需要支撐的那段人生」。
-        </p>
+    <h3 id="qa" data-name="政策．五個關鍵問題">五個關鍵問題，<wbr />拼出務實的政策輪廓</h3>
+    <p>基本收入不可能一步到位。要讓它真的上路，必須先回答五個問題。</p>
+    <ol class="qa">
+      <li><div><span>給誰？</span><h4>18 到 35 歲的台灣公民</h4></div><div><p>從特定年齡層開始分階段推行，是最有說服力、也最務實的做法。全台約 500 萬人，正是三個挑戰交會的年紀：AI 衝擊最先落下、薪水還在起步、正在決定要不要成家。</p></div></li>
+      <li><div><span>給多少？</span><h4>每月 15,515 元</h4></div><div><p>以 2026 年臺灣省最低生活費為基準，每年隨官方標準調整。它是托底，讓人有底氣探索，不是讓人不用工作的金額。</p><p>500 萬人一年約需 9,310 億元，約為中央政府總預算的四分之一。</p></div></li>
+      <li><div><span>怎麼發？</span><h4>現金直接<wbr />匯入個人帳戶</h4></div><div><p>兩次普發已經證明台灣做得到。數位貨幣等新工具，留到制度站穩之後再談。</p></div></li>
+      <li><div><span>錢從哪來？</span><h4>八項財源，<wbr />合計&nbsp;8,210&nbsp;億元</h4></div><div><p>營業稅、資本與土地稅負、主權基金與碳稅，下一段攤開說明。</p></div></li>
+      <li><div><span>還需要什麼配套？</span><h4>隔年報稅時，<wbr />依所得回徵</h4></div><div><p>讓政策可行、財政可預期，整個制度有韌性、可以持續。</p></div></li>
+    </ol>
+    <details>
+      <summary>還有哪些選項被放上桌</summary>
+      <div class="more">
+        <p>金額的算法：500 萬人 × 15,515 元 × 12 個月，約 9,310 億元（約 300 億美元）；2027 年度中央政府總預算案為 3 兆 9,266 億元。2027 年最低生活費已公告為 16,298 元，換成新金額需要重新試算。</p>
+        <p>給多少：貧窮線、最低生活費、所得稅免稅額，還是 Musk 說的「全民高收入」。怎麼發：只由政府發放，還是民間（例如 Worldcoin）也參與；搭配央行數位貨幣（CBDC），還是用一般貨幣。錢從哪來：營業稅、資本利得稅，還是碳稅、AI 稅、主權基金等新興財源。</p>
       </div>
-    </div>
-  </section>
+    </details>
 
-  <!-- ── 完整政策設計（折疊）──────────────────────────── -->
-  <section class="section" aria-labelledby="design-title">
-    <div class="container">
-      <p class="eyebrow">完整提案</p>
-      <h2 id="design-title" class="sec-title">如果真的要做，具體長什麼樣子</h2>
-      <p class="sec-lead">
-        以下是提案的完整設計，依五個問題展開：給誰、發多少、怎麼發、錢從哪裡來、
-        以及配套。這是我們提出來供討論的版本，不是定案。用協會自己的話說，
-        這是一塊拋出去的磚。點開各段可以看細節。
-      </p>
-
-      <div class="acc">
-        <details class="acc__i">
-          <summary>
-            <span class="acc__n">1</span>
-            <h3 class="acc__q">給誰？</h3>
-            <span class="acc__a">18–35 歲，約 500 萬人</span>
-          </summary>
-          <div class="acc__body">
-            <p>
-              基本收入的最終目標是全民，但要讓它真的上路，需要一個能被說服、
-              也負擔得起的起點。我們主張<strong>分階段導入，第一階段涵蓋 18 至 35 歲的青年</strong>，
-              全台約 500 萬人。
-            </p>
-            <p>
-              選擇這個年齡層的理由在前一段已經說明：AI 衝擊最先打掉入門職缺、
-              低薪比例最高的是 25 歲以下、而這也正是決定成家與生育的年紀。
-              三個結構性問題在同一群人身上交會。
-            </p>
-          </div>
-        </details>
-
-        <details class="acc__i">
-          <summary>
-            <span class="acc__n">2</span>
-            <h3 class="acc__q">發多少？</h3>
-            <span class="acc__a">每月 15,515 元</span>
-          </summary>
-          <div class="acc__body">
-            <p>
-              金額的基準有很多種選擇：貧窮線、最低生活費、所得稅免稅額，
-              甚至馬斯克說的「普遍高收入」。我們採用<strong>最低生活費</strong>作為基準，因為它是政府既有的官方標準，代表「維持基本生活所需」，最容易被檢驗。
-            </p>
-            <dl class="calc">
-              <div><dt>對象人數</dt><dd>約 500 萬人</dd></div>
-              <div><dt>每月金額</dt><dd>15,515 元</dd></div>
-              <div><dt>發放月數</dt><dd>12 個月</dd></div>
-              <div class="calc__sum"><dt>年度支出</dt><dd>約 9,310 億元</dd></div>
-            </dl>
-            <p class="acc__note">
-              這個數字很大，相當於中央政府年度總預算的三分之一左右。
-              下一段就是回答這筆錢從哪裡來。
-            </p>
-          </div>
-        </details>
-
-        <details class="acc__i">
-          <summary>
-            <span class="acc__n">3</span>
-            <h3 class="acc__q">怎麼發？</h3>
-            <span class="acc__a">先用現金，數位貨幣是下一步</span>
-          </summary>
-          <div class="acc__body">
-            <p>
-              發放方式有兩種路線。我們主張<strong>第一步先用一般貨幣</strong>，
-              理由是台灣已經證明做得到，而且民眾熟悉，普發現金的領取率兩次都超過 99%。
-            </p>
-            <div class="vs">
-              <div class="vs__col">
-                <h4>一般貨幣（主張的第一步）</h4>
-                <ul>
-                  <li>政策效果看得見、感受得到</li>
-                  <li>政府已有大規模普發的實際經驗</li>
-                  <li>民眾不需要學新東西，阻力最小</li>
-                </ul>
-              </div>
-              <div class="vs__col vs__col--alt">
-                <h4>央行數位貨幣（CBDC）</h4>
-                <ul>
-                  <li>由央行直接發給人民，沒有貨幣乘數效應</li>
-                  <li>可程式化，能引導特定用途或行為</li>
-                  <li>資料可分析，政策成效能被實際衡量與微調</li>
-                </ul>
-              </div>
-            </div>
-            <p class="acc__note">
-              先用現金讓社會認識基本收入的好處，政府也比較敢跨出第一步；
-              數位貨幣的可能性留到制度站穩之後再談。
-            </p>
-          </div>
-        </details>
-
-        <details class="acc__i">
-          <summary>
-            <span class="acc__n">4</span>
-            <h3 class="acc__q">錢從哪裡來？</h3>
-            <span class="acc__a">八項財源，年度 8,210 億元</span>
-          </summary>
-          <div class="acc__body">
-            <p>
-              這是整份提案最需要被檢驗的部分。我們的原則是：
-              <strong>不新增針對薪資所得的稅</strong>，而是調整長期偏低的資本與土地稅負，
-              並開闢符合國際趨勢的新財源。
-            </p>
-
-            <figure class="bigviz">
-              <p class="bigviz__cap">八項財源的規模（億元／年，2028 年度規劃）</p>
-              <svg viewBox="0 0 640 400" role="img"
-                   aria-label="長條圖：八項財源規模，營業稅 3,700 億、資本利得稅 1,280 億、地價稅 1,020 億、主權基金 600 億、碳稅 600 億、當沖稅 550 億、債券交易稅 320 億、土地增值稅 140 億，合計 8,210 億元">
-                {funding.map((d, i) => {
-                  const y = 10 + i * 46;
-                  const w = (d.v / 4000) * 380;
-                  return (
-                    <>
-                      <text class="bigviz__lab" x="0" y={y + 21}>{d.l}</text>
-                      <rect class="bigviz__bar" x="140" y={y} width={w} height="28" rx="4">
-                        <title>{d.l}：{d.v} 億元</title>
-                      </rect>
-                      <text class="bigviz__val" x={140 + w + 12} y={y + 21}>
-                        {d.v.toLocaleString()}
-                      </text>
-                    </>
-                  );
-                })}
-              </svg>
-              <figcaption>
-                合計 8,210 億元。最大一筆是營業稅由 5% 調升至 8%，占四成五。
-                <span class="chart__src">數據出自 UBI Taiwan 2026 年 BIEN 全球大會提案簡報。</span>
-              </figcaption>
-            </figure>
-
-            <div class="tablewrap">
-              <table class="ftab">
-                <caption class="visually-hidden">八項財源的現行制度、建議調整與負擔對象</caption>
-                <thead>
-                  <tr><th scope="col">項目</th><th scope="col">現行</th><th scope="col">建議調整</th><th scope="col">負擔對象</th><th scope="col">估計財源</th></tr>
-                </thead>
-                <tbody>
-                  {funding.map((d) => (
-                    <tr>
-                      <th scope="row">{d.l}</th>
-                      <td>{d.now}</td>
-                      <td>{d.to}</td>
-                      <td>{d.who}</td>
-                      <td class="ftab__v">{d.v.toLocaleString()} 億</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p class="acc__note">
-              每一項的理由都不只是「需要錢」：營業稅偏低於亞洲鄰國、資本利得稅低於國際水準、
-              公告地價僅為市價的兩成、逾八成土地移轉免徵增值稅、債券交易長期免稅。
-              這些調整本身就是租稅公平的議題。
-            </p>
-          </div>
-        </details>
-
-        <details class="acc__i">
-          <summary>
-            <span class="acc__n">5</span>
-            <h3 class="acc__q">配套措施</h3>
-            <span class="acc__a">分級收回機制補上缺口</span>
-          </summary>
-          <div class="acc__body">
-            <p>
-              財源 8,210 億元，年度支出 9,310 億元，中間還差 <strong>1,100 億元</strong>。
-              補上這個缺口的方式不是減少發放，而是<strong>分級稅收回機制</strong>：發放時人人有份、不做資產調查，等到報稅季再依所得級距回收一部分。
-            </p>
-            <div class="tablewrap">
-              <table class="ftab ftab--tb">
-                <caption class="visually-hidden">分級稅收回機制的四個級距</caption>
-                <thead>
-                  <tr><th scope="col">級距</th><th scope="col">佔青年比例</th><th scope="col">年所得</th><th scope="col">收回比例</th></tr>
-                </thead>
-                <tbody>
-                  {taxback.map((t) => (
-                    <tr>
-                      <th scope="row">{t.tier}</th>
-                      <td>{t.share}</td>
-                      <td>{t.income}</td>
-                      <td class="ftab__v">{t.back}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p>
-              六成的青年年所得在 50 萬元以下，完全不需要回收；
-              所得越高回收越多。這樣既保留了無條件發放「不審查、不標籤」的精神，
-              又讓實際的財政負擔集中在真正需要的人身上。估計可回收約 1,150 億元，
-              剛好補上缺口。
-            </p>
-            <h4 class="acc__h">還在討論中的其他方向</h4>
-            <div class="more3">
-              <div>
-                <h5>其他可能財源</h5>
-                <p>機器人稅、資料稅、奢侈稅、遺產稅與贈與稅、菸酒健康捐</p>
-              </div>
-              <div>
-                <h5>互補制度</h5>
-                <p>安息年帳戶（Sabbatical Account）、負所得稅</p>
-              </div>
-              <div>
-                <h5>數位基礎建設</h5>
-                <p>新一代數位身分（eID）、數位錢包</p>
-              </div>
-            </div>
-          </div>
-        </details>
+    <h3 id="money" data-name="錢從哪裡來">錢從哪裡來</h3>
+    <p>這是整份提案最需要被檢驗的部分，所以我們把它攤開來。</p>
+    <figure class="chartbox">
+      <h4>八項財源加起來，夠嗎？</h4>
+      <p class="ans"><b>還差一段。</b>一年需要 9,310 億元，八項財源有 8,210 億元，還缺 1,100&nbsp;億元。</p>
+      <p class="how">億元／年，以 2026 年每月 15,515 元試算</p>
+      <div class="fund">
+        <div style="--v:3700;--c:var(--color-brand-900)">消費稅 <b>3,700</b></div>
+        <div style="--v:3310;--c:var(--color-brand-700)">租稅公平 <b>3,310</b></div>
+        <div style="--v:1200;--c:var(--color-brand-600)">新財源 <b>1,200</b></div>
+        <div class="gap" style="--v:1100">還缺 <b>1,100</b></div>
       </div>
-
+      <p class="total"><span>八項財源 8,210</span> <span>一年需要 9,310</span></p>
+      <figcaption>資料：UBI Taiwan 財源試算，依政府公開統計推估，以 2028 年度為規劃基準。最低稅負與<span class="nb">債券兩項 <mark class="ck">待核實</mark></span></figcaption>
+    </figure>
+    <div class="three">
+      <div style="--c:var(--color-brand-900)"><h4>消費稅　3,700 億</h4><p>營業稅由 5% 調到 8%。它會反映在物價上，每個人都會付，包括領基本收入的年輕人：就算 15,515 元全部花掉，每月約多付 440 元。</p></div>
+      <div style="--c:var(--color-brand-700)"><h4>租稅公平　3,310 億</h4><p>調整最低稅負、當沖與債券交易稅，把公告地價由市價的兩成提高到四成，從嚴審查農地免稅。</p></div>
+      <div style="--c:var(--color-brand-600)"><h4>新財源　1,200 億</h4><p>成立主權基金，每年提撥 2%；碳費擴大為碳稅，由污染者付費。兩項各約 600 億元。</p></div>
     </div>
-  </section>
+    <p>我們不調高薪資所得的稅率。以上都是靜態估算，還沒計入稅率調整後的市場反應，也還沒處理中央與地方稅收的分配。這是一塊拋出去的磚，歡迎指正。<a class="go-link" href="/policy/funding/">看八項財源的完整試算</a></p>
 
-  <!-- ── 接下來 ───────────────────────────────────────── -->
-  <section class="section section--inverse" aria-labelledby="next-title">
-    <div class="container">
-      <p class="eyebrow eyebrow--light">接下來</p>
-      <h2 id="next-title" class="sec-title sec-title--light">拋磚引玉</h2>
-      <div class="next">
-        <div class="next__text">
-          <p>
-            2027 年，BIEN 印太高峰會將在台灣舉辦，這是 UBI Taiwan
-            在 2025 年巴西 BIEN 全球大會爭取到的主辦權，也是台灣把這場討論帶進國內公共視野的機會。
-          </p>
-          <p>
-            我們把這套政策論述提出來，不是因為它已經完美，
-            而是希望它能成為一塊磚，讓更多人願意把自己的玉拿出來，
-            讓基本收入從「有沒有道理」的爭論，變成「該怎麼設計」的討論。
-          </p>
+    <h3 id="back" data-name="先接住人">缺的 1,100 億：<wbr />先接住人，再算總帳</h3>
+    <p>補上的方式不是減少發放，而是把順序倒過來：先無條件發放，隔年報稅時再依所得回徵。你遇到突發意外、結構性失業的時候，那筆錢已經在戶頭裡，不用先證明自己有多慘。</p>
+    <figure class="chartbox" id="mine" data-name="算算你的那一份">
+      <h4>算算你的那一份</h4>
+      <p>試算示意。這是民間提案，還沒通過，現在還領不到</p>
+      <div class="calc">
+        <label for="pay_"><span>你的月薪</span> <output id="payO">34,000 元</output></label>
+        <input class="sl" type="range" id="pay_" min="0" max="150000" step="1000" value="34000" />
+        <div class="pre" id="pre">
+          <button class="chip" type="button" data-p="0">這個月離職了</button>
+          <button class="chip" type="button" data-p="34000">月薪 34,000</button>
+          <button class="chip" type="button" data-p="50000">月薪 50,000</button>
+          <button class="chip" type="button" data-p="75000">月薪 75,000</button>
+          <button class="chip" type="button" data-p="150000">月薪 15 萬以上</button>
         </div>
-        <div class="next__links">
-          <a class="btn btn--warm" href="/support/">捐款支持</a>
-          <a class="btn btn--outline btn--onDark" href="/impact/international/">看國際交流的進展</a>
+        <div class="yr" id="yr" aria-hidden="true">{Array.from({ length: 12 }, () => <i></i>)}{Array.from({ length: 12 }, (_, i) => <span>{i + 1}</span>)}</div>
+        <div class="sum" aria-live="polite">
+          <div><span>一年領到</span> <b>186,180 元</b></div>
+          <div><span>隔年報稅繳回</span> <b id="sB">0 元</b></div>
+          <div><span>留在你手上</span> <b id="sK">186,180 元</b></div>
         </div>
+        <p class="calc__say" id="sT"></p>
       </div>
+      <table class="tb">
+        <caption>隔年報稅回徵的四個級距（概算）</caption>
+        <thead><tr><th scope="col">年所得</th><th scope="col">占青年比例</th><th scope="col">領到的錢，<br />繳回幾成</th></tr></thead>
+        <tbody id="tax">{brackets.map((b) => <tr><th scope="row">{b[0]}</th><td>{b[1]}</td><td>{b[2]}</td></tr>)}</tbody>
+      </table>
+      <figcaption>以月薪 × 12 個月估算年所得，月薪只在你的裝置上計算。級距是概算，實際做法可以設計成隨所得平滑遞增，不會多賺一點反而少拿很多。</figcaption>
+    </figure>
+    <p>所得越高、回徵越多，不需要新系統，用每年報稅就好。以 2026 年的金額概算，可以回徵約 1,117 億元。</p>
+    <figure class="chartbox">
+      <h4>加上回徵，這樣夠了嗎？</h4>
+      <p class="ans"><b>以 2026 年的金額概算，剛好補上。</b>回徵約 1,117 億元，大於還缺的 1,100&nbsp;億元。</p>
+      <p class="how">億元／年，以 2026 年每月 15,515 元試算</p>
+      <div class="fund">
+        <div style="--v:3700;--c:var(--color-brand-900)">消費稅 <b>3,700</b></div>
+        <div style="--v:3310;--c:var(--color-brand-700)">租稅公平 <b>3,310</b></div>
+        <div style="--v:1200;--c:var(--color-brand-600)">新財源 <b>1,200</b></div>
+        <div class="got" style="--v:1100">報稅回徵 <b>1,117</b></div>
+      </div>
+      <figcaption>金額調高、或個別財源沒有通過時，需要重新計算；發放的年齡層、金額和回徵率，都可以每年跟著調整。<span class="nb">級距占比 <mark class="ck">待核實</mark></span></figcaption>
+    </figure>
+    <p>這和「排富」不一樣。排富是發之前先審查，總有人卡在線外：符合低收入與中低收入資格的家戶只有 2.6%，民間團體推估的貧窮人口約 12%（兩者口徑不同）&#8288;<sup><a href="#ref-10">[10]</a></sup>。回徵是先發給每個人，再透過稅制調整，領錢的人不需要先證明自己夠窮。</p>
+    <details>
+      <summary>其他國家怎麼做</summary>
+      <div class="more">
+        <p>基本收入不是台灣自己的想像。下面這些地方，有的做過實驗，有的已經寫進制度。</p>
+        <dl>
+          <div><dt>美國阿拉斯加，1982 起</dt><dd>每年把州立永久基金的收益分紅給每位居民，也是我們主權基金構想的參考。</dd></div>
+          <div><dt>芬蘭，2017–2018</dt><dd>隨機選出 2,000 位失業者，每月 560 歐元。受試者自評的幸福感與心理健康高於對照組。</dd></div>
+          <div><dt>美國 Stockton，2019–2021</dt><dd>125 位居民每月 500 美元，是美國城市層級基本收入實驗的先驅。</dd></div>
+          <div><dt>韓國京畿道，2019 起</dt><dd>發給在當地設籍的 24 歲青年每季 25 萬韓元、一年 100 萬韓元的地方貨幣，是亞洲最接近青年基本收入的例子。</dd></div>
+          <div><dt>愛爾蘭，2022 起</dt><dd>為 2,000 位藝術工作者提供每週 325 歐元的基本收入，2022 年試辦，2026 年轉為常設制度。</dd></div>
+          <div><dt>美國西雅圖（金郡），2022–2023</dt><dd>西雅圖與金郡勞動力發展委員會主辦，102 位參與者每月領 500 美元、為期 10 個月。參與者的就業率從 37% 提高到 66%，平均月收入從 2,995 美元增加到 3,405 美元；計畫同時提供就業服務，沒有對照組可比較&#8288;<sup><a href="#ref-14" id="fn-14">[14]</a></sup>。</dd></div>
+        </dl>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══ 第三幕：願景 ══ -->
+  <!-- 轉場：從「錢從哪來」推到「果實是誰的」 -->
+  <section class="pale lane oil" id="act3" data-name="願景．下一個世代的油田">
+    <p>石油世代如果從 1928 年的紅線協定（幾家西方石油公司畫線約定怎麼分中東的油）起算&#8288;<sup><a href="#ref-15" id="fn-15">[15]</a></sup>，它對世界格局的影響，將近一百年。</p>
+    <p>接下來很明顯會走向 AI 和算力的世代。半導體產業鏈和高階晶片的生產能力，是未來三十年的兵家必爭之地。</p>
+    <p class="big">而台灣，<wbr />就是下一個世代的油田。</p>
+    <p>既然是油田，問題就只剩一個：</p>
+    <p class="big">這座油田的果實，<br />是<em>少數人</em>的，<wbr />還是<em>大家</em>的？</p>
+    <p>我們認為，它應該透過制度性的機制，讓每一個台灣人都能一起共享。<strong>不是景氣好的時候發一次紅包，而是變成一個長久的制度。</strong></p>
+  </section>
+
+  <section class="pale road" id="road" data-name="願景．走到人人皆有">
+    <div class="lane"><h2>做到之後，<wbr />台灣會是什麼樣子</h2></div>
+    <Strip id="roadS" paved crew={[0.5]} />
+    <div class="zones">
+      <div><b>0 到 18 歲</b>定期現金</div>
+      <div><b>18 到 35 歲</b>青年基本收入</div>
+      <div><b>36 歲以後</b>走到人人皆有</div>
+    </div>
+    <div class="lane">
+      <ol class="way" aria-label="一步一步走到人人皆有">
+        <li><b>普發現金</b> 2023、2025 年已發放，2027 年規劃中</li>
+        <li><b>0 到 18 歲的定期現金</b> 朝野都已提出，預計 2027 年上路</li>
+        <li class="me"><b>青年基本收入</b> 我們在這裡，<br />正在推動 18 到 35 歲</li>
+        <li><b>人人皆有的基本收入</b> 長期目標</li>
+      </ol>
+    </div>
+    <div class="lane sec">
+      <h3 id="exp" data-name="願景．兩場實驗">我們也用實驗，<wbr />回答「錢給了之後會怎樣」</h3>
+      <p>2023 年起，我們陪一個單親家庭走過兩年的基本收入實驗。2026 年 11 月起，第二階段的生活改寫計畫由 JUJI 贊助、UBI Taiwan 規劃並執行研究，3 位參與者每月 10,000 元、<span class="nb">連續 12 個月。</span></p>
+      <p>實驗讓人看見一個人的生活怎麼改變，但回答不了一個國家做不做得到。這是我們同時做實驗、也寫政策的原因：實驗給故事，政策回答規模。</p>
+      <p><a class="go-link" href="/experiment/">看兩場實驗的進展</a></p>
+      <p class="big vision-line" id="vision" data-name="願景．我們相信的台灣">基本收入<wbr />是更好的起點，<br />不是終點。</p>
+      <p>政府已經把 2027 年的普發一萬命名為「AI 紅利全民共享」。我們的願景是讓這件事成為制度：每個月、每個人，都是台灣的股東。</p>
+      <p>我們相信資本主義和民主制度不必走向階級對立。每個人都能好好生活，有選擇自己怎麼過日子的自由；用兩千多年前的話說，是「壯有所用，幼有所長」&#8288;<sup><a href="#ref-16" id="fn-16">[16]</a></sup>。</p>
+      <p>基本收入也不是萬靈丹。它是地板，在它之上，住房、教育、照顧與工作的制度都還要重新設計。UBI Taiwan 會繼續以人民為本，參與這些制度的設計與修正。</p>
+      <p class="minor">這段願景將依 UBI Taiwan 未來工作坊的討論共識修訂。</p>
     </div>
   </section>
+
+  <section class="lane sec" id="next" data-name="接下來">
+    <div class="take">
+      <div class="keep">
+        <p id="keepT">我 27 歲，<br />腳下只有一條鋼索。</p>
+        <Strip id="keepS" dark crew={[0.53]} text="每月 15,515 元" />
+        <div class="keep__ax"><span></span> <b>18 到 35 歲</b> <span></span></div>
+        <small>UBI Taiwan 提案，推動中<br />ubitaiwan.org</small>
+      </div>
+      <div>
+        <h2>如果地板鋪好了，<wbr />你會先做什麼？</h2>
+        <p>18 到 35 歲，每個月多 15,515 元。<br />選一個，看看腳下會發生什麼事。</p>
+        <div class="act" id="wish">{wishes.map((w) => <button type="button" class="chip" data-w={w} aria-pressed="false">{w}</button>)}</div>
+        <div class="act"><button type="button" class="chip" id="copy">複製這句話</button><button type="button" class="chip" id="undo" hidden>把地板拿掉</button></div>
+        <p class="minor">截下這張卡，傳給一個也走在鋼索上的人。你的年齡和選擇只留在這台裝置上。</p>
+      </div>
+    </div>
+    <h2>拋磚引玉</h2>
+    <p>2027 年，BIEN 印太高峰會將在台灣舉辦，這是我們在 2025 年巴西 BIEN 全球大會（BIEN Congress）爭取到的主辦權。我們會邀請各政黨代表與青年一起討論，讓基本收入走進 2028 年前的政策對話。</p>
+    <p>這份提案能走上多倫多的大會、走進遠見的專欄，靠的是每一位捐款人。我們把它提出來，不是因為它已經完美，是希望它成為一塊磚，讓基本收入從「有沒有道理」，走到「該怎麼設計」。</p>
+    <p><strong>#生活，本該如此</strong></p>
+    <div class="act">
+      <a class="btn btn--warm" href="/support/">捐款支持</a>
+      <a class="btn btn--outline" href="/impact/international/">看國際交流的進展</a>
+    </div>
+    <figure>
+      <img src="/images/policy-hero-ubi-taiwan-signs.webp" width="2000" height="1333" loading="lazy" decoding="async"
+           alt="UBI Taiwan 的活動現場，四十多位年輕人與協會成員舉著「我主張基本收入」「追求好生活，不只是生存」的手板，中間拉著協會布條合影" />
+    </figure>
+  </section>
+
+  <section class="lane sec pale" id="faq" data-name="常見問題">
+    <h2>關於這份提案，<wbr />你可能想問</h2>
+    <p>基本收入的一般問題，例如會不會通膨、會不會變成買票工具，請看<a href="/ubi/faq/">基本收入大哉問</a>。</p>
+    <div class="faqs">
+      {faq.map((f) => <details><summary>{f.q}</summary><div class="more">{f.a.map((p) => <p>{p}</p>)}</div></details>)}
+    </div>
+    <script type="application/ld+json" is:inline set:html={faqLd} />
+  </section>
+
+  <section class="lane sec" id="refs" data-name="延伸閱讀">
+    <h2>延伸閱讀與資料來源</h2>
+    <p>每張圖的統計口徑、期間與逐年數值，收在<a href="/policy/data/">數據與來源</a>。</p>
+    <ol class="refs">
+      {refs.map((r, i) => (
+        <li id={`ref-${i + 1}`}>
+          <span>[{i + 1}]</span>
+          <div>
+            <p class="minor">{r.src}{r.date && `，${r.date}`}</p>
+            <p>{r.href ? <a href={r.href} rel="noopener"><cite>{r.title}</cite></a> : <cite>{r.title}</cite>}<a class="refs__back" href={`#fn-${i + 1}`} aria-label={`回到內文註腳 ${i + 1}`}>回到內文</a></p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="minor">本頁由 UBI Taiwan 撰寫，最後更新：<time datetime={UPDATED.iso}>{UPDATED.text}</time>。</p>
+  </section>
+
+</div>
 </BaseLayout>
 
 <script>
-  // 詳述區小圖：進入視窗時繪出，之後每 10 秒重播一次。
-  //
-  // 漸進增強：隱藏狀態（.is-armed）只由這段程式碼加上，所以 JS 失效時
-  // 圖表本來就是完成狀態，只是不會動——不影響閱讀。
-  // prefers-reduced-motion 時完全不武裝：直接顯示，也不重播。
-  //
-  // 用單一全域計時器輪播「目前在視窗內」的圖，而不是每張圖各自計時。
-  // 這樣即使 IntersectionObserver 沒有如期回報（headless、極端捲動時序），
-  // 保險機制也能把圖標記為可見並讓重播照常運作——先前把迴圈綁在 IO 的
-  // 回呼裡，IO 一旦沒觸發，圖雖然會顯示但永遠不會動。
-  const REPLAY_MS = 10000;
-  const figs = Array.from(document.querySelectorAll<HTMLElement>('.mini[data-anim]'));
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (figs.length && !reduce) {
-    const visible = new Set<HTMLElement>();
-
-    // 重播一次。分成兩個影格：先在「過渡已關閉」的狀態下瞬間歸零，
-    // 下一個影格才把過渡打開並設回終點，瀏覽器才會真的重跑動畫。
-    const play = (el: HTMLElement) => {
-      el.classList.add('is-reset');
-      el.classList.remove('is-in');
-      void el.getBoundingClientRect();        // 讓歸零立即生效
-      requestAnimationFrame(() => {
-        el.classList.remove('is-reset');
-        void el.getBoundingClientRect();      // 過渡恢復後再讀一次
-        el.classList.add('is-in');
-      });
-    };
-
-    figs.forEach((f) => f.classList.add('is-armed'));
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            const el = e.target as HTMLElement;
-            if (e.isIntersecting) {
-              if (!visible.has(el)) { visible.add(el); play(el); }
-            } else {
-              visible.delete(el);
-            }
-          });
-        },
-        { threshold: 0.35 }
-      );
-      figs.forEach((f) => io.observe(f));
-    }
-
-    // 保險：2 秒後仍未被標記為可見的圖，一律顯示並納入重播，
-    // 不留下空白的圖，也不留下永遠不動的圖。
-    window.setTimeout(() => {
-      figs.forEach((f) => {
-        if (!visible.has(f)) { visible.add(f); f.classList.add('is-in'); }
-      });
-    }, 2000);
-
-    // 單一計時器：只重播看得到的圖；分頁在背景時整輪跳過。
-    window.setInterval(() => {
-      if (document.hidden) return;
-      visible.forEach((el) => play(el));
-    }, REPLAY_MS);
-  }
+  import './policy/_policy.js';
 </script>
 
-<style>
-  .sec-title { font-size: var(--text-2xl); margin-bottom: var(--space-6); }
-  .sec-title--light { color: var(--color-white); }
-  .sec-lead {
-    max-width: 46rem; color: var(--color-ink-700);
-    line-height: var(--leading-loose); margin-bottom: var(--space-12);
-  }
-  .eyebrow--light { color: var(--color-brand-200); }
-
-  .prose p { color: var(--color-ink-700); line-height: var(--leading-loose); margin-bottom: var(--space-4); }
-  .prose .lede {
-    font-size: var(--text-lg); color: var(--color-ink-900);
-    font-weight: var(--font-medium); margin-top: var(--space-6);
-  }
-
-  /* ── 執行摘要：刻意引用協會 2026 簡報的深色版式（近黑底＋金黃字）。
-     這是全站唯一使用這組顏色的地方，因為它是「引述那份簡報」，
-     不是新增一套品牌色。 ── */
-  /* 摘要區刻意做到「像投影片」的強度。三個關鍵：
-     ① 底色要真的黑——先前用深藍 #12293C，相對亮度是近黑的 2.7 倍，
-        整片就軟掉了；
-     ② 標題要大——簡報的標題約為內文的 3.2 倍且字重 900，
-        先前用 --text-xl（1.25 倍）是差距最大的地方；
-     ③ 要有材質——每欄墊一張壓到 13% 的照片，給景深與人的存在感。
-     暗罩 0.87 經逐像素實測：琥珀 7.4:1、白 13.6:1、內文 10.0:1。 */
-  .summary {
-    --deck-ink: #0A0C0F;
-    --deck-gold: #F2B44C;
-    --deck-text: #D6DEE5;
-    --deck-dim: #8A949E;
-    background: var(--deck-ink);
-    padding-block: var(--space-24);
-  }
-  .summary__eyebrow {
-    font-size: var(--text-xs); letter-spacing: .14em;
-    color: var(--deck-dim); margin-bottom: var(--space-4);
-  }
-  .summary__q {
-    font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 700;
-    color: var(--color-white); margin-bottom: var(--space-12);
-    text-wrap: balance; line-height: 1.35;
-  }
-
-  .sum3 {
-    list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 3px;
-  }
-  .sum {
-    padding: var(--space-8) var(--space-6) var(--space-8);
-    background-size: cover;
-    background-position: center;
-  }
-  .sum__en {
-    font-size: var(--text-xs); letter-spacing: .1em;
-    color: var(--deck-dim); margin-bottom: var(--space-2);
-  }
-  .sum__t {
-    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
-    font-weight: 900; letter-spacing: -.01em;
-    color: var(--deck-gold); margin: 0 0 var(--space-5);
-    line-height: 1.2;
-  }
-  /* 中文沒有詞距，自動換行會在詞中間斷開（「年／輕人」「成長／了」）。
-     改用明確的兩行結構——但全站 h3 有 text-wrap: balance，
-     它會重新平衡兩行、蓋掉這裡的斷點，所以必須關掉。 */
-  .sum__t { text-wrap: wrap; }
-  .sum__t > span { display: block; }
-  .sum__d {
-    color: var(--deck-text); line-height: var(--leading-loose);
-    margin: 0 0 var(--space-8); font-size: var(--text-base);
-  }
-  .sum__stat { margin: 0; display: grid; gap: var(--space-2); }
-  .sum__stat b {
-    font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 900; line-height: 1;
-    color: var(--deck-gold); font-variant-numeric: tabular-nums;
-  }
-  .sum__stat i {
-    font-style: normal; font-size: var(--text-xl); font-weight: 700;
-    color: var(--deck-gold); margin-left: .1em;
-  }
-  .sum__stat b + i { margin-left: -.15em; }
-  .sum__stat span {
-    font-size: var(--text-sm); color: var(--deck-text); line-height: 1.6;
-  }
-  /* ── 摘要區的圖：深藍底上的琥珀，單一系列所以不涉分類色衝突。
-     琥珀 #F2B44C 對 #12293C 對比 8.1:1；每個值都直接標在圖上，
-     不依賴顏色傳達資訊。 ── */
-  .viz { margin: var(--space-8) 0 0; }
-  .viz svg { width: 100%; height: auto; overflow: visible; }
-  .viz__cap {
-    font-size: var(--text-xs); color: var(--deck-dim);
-    margin: 0 0 var(--space-3); letter-spacing: .04em;
-  }
-  .viz figcaption {
-    margin-top: var(--space-3); font-size: var(--text-sm);
-    color: var(--deck-text); line-height: 1.6;
-  }
-  .viz--donut svg { max-width: 11rem; }
-
-  .viz__track { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 15; }
-  .viz__arc {
-    fill: none; stroke: var(--deck-gold); stroke-width: 15; stroke-linecap: round;
-  }
-  .viz__big {
-    fill: var(--deck-gold); font-size: 2.6rem; font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-  /* 同一個系列的四根長條用同一個顏色。先前把後三根做半透明，
-     結果變成偏橄欖的「另一種顏色」，對單一系列是誤導。
-     最高的那根本來就最長，不需要再加顏色強調。 */
-  .viz__bar { fill: var(--deck-gold); }
-  .viz__base { stroke: rgba(255,255,255,.28); stroke-width: 1.5; }
-  .viz__slope { stroke: var(--deck-gold); stroke-width: 3; stroke-linecap: round; }
-  .viz__dot { fill: var(--deck-gold); }
-  .viz__val {
-    fill: var(--color-white); font-size: .82rem; font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .viz__lab { fill: var(--deck-dim); font-size: .78rem; }
-  .viz__delta { fill: var(--deck-gold); font-size: .95rem; font-weight: 700; }
-
-  /* ── 詳述區的大圖：與摘要區同一套深色系（依協會回饋，不加底圖）。
-     倍數圖是單一指標的四個項目，因此四根同色——薪資那根「短」本身就是
-     訊息，再用顏色區分等於重複編碼。改以文字註記標出。
-     斜線圖是唯一需要分類色的地方：琥珀 #F2B44C ＋ 藍 #4B93CE
-     經 validate_palette 檢查，CVD ΔE 25.2、一般視覺 ΔE 30.2（門檻 15）。
-     註：琥珀的 OKLCH L 為 0.809，超出深色模式建議帶（0.48–0.67）。
-     這是刻意的——全頁沿用同一支金色的一致性優先，且兩色的分離度是
-     門檻的兩倍，另有直接標籤作為次要編碼。 ── */
-  .bigviz {
-    --viz-ink: #0A0C0F;
-    --viz-gold: #F2B44C;
-    --viz-blue: #4B93CE;
-    --viz-text: #D6DEE5;
-    --viz-dim: #8A949E;
-    margin: var(--space-8) 0 0; padding: var(--space-8);
-    background: var(--viz-ink); border-radius: var(--radius-md);
-  }
-  .bigviz svg { width: 100%; height: auto; overflow: visible; }
-  .bigviz__cap {
-    font-size: var(--text-sm); font-weight: var(--font-bold);
-    color: var(--color-white); margin: 0 0 var(--space-6);
-  }
-  .bigviz figcaption {
-    margin-top: var(--space-6); font-size: var(--text-sm);
-    color: var(--viz-text); line-height: 1.7;
-  }
-  .bigviz .chart__src { color: var(--viz-dim); }
-  .bigviz__bar { fill: var(--viz-gold); }
-  .bigviz__lab { fill: var(--viz-text); font-size: .84rem; }
-  .bigviz__val {
-    fill: var(--viz-gold); font-size: .95rem; font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .bigviz__base { stroke: rgba(255,255,255,.26); stroke-width: 1.5; }
-  .bigviz__line { stroke-width: 3; stroke-linecap: round; fill: none; }
-  .bigviz__line.is-budget { stroke: var(--viz-gold); }
-  .bigviz__line.is-birth { stroke: var(--viz-blue); }
-  .bigviz__dot.is-budget { fill: var(--viz-gold); }
-  .bigviz__dot.is-birth { fill: var(--viz-blue); }
-  .bigviz__series { font-size: .88rem; font-weight: 700; }
-  .bigviz__series.is-budget { fill: var(--viz-gold); }
-  .bigviz__series.is-birth { fill: var(--viz-blue); }
-  .bigviz__note { fill: var(--viz-dim); font-size: .78rem; }
-
-  .summary__src {
-    margin: var(--space-12) 0 0; font-size: var(--text-xs); color: var(--deck-dim);
-  }
-
-  /* ── 三個問題 ── */
-  .challenges { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-16); }
-  .ch { --cat: var(--color-brand-600); }
-  .ch--ai { --cat: var(--color-cat-policy); }
-  .ch--wage { --cat: var(--color-cat-advocacy); }
-  .ch--birth { --cat: var(--color-cat-experiment); }
-
-  .ch__head {
-    display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--space-6);
-    align-items: start; padding-bottom: var(--space-6);
-    border-bottom: 2px solid var(--cat);
-  }
-  .ch__n {
-    font-size: var(--text-3xl); font-weight: 900; line-height: 1;
-    color: var(--cat); font-variant-numeric: tabular-nums;
-  }
-  .ch__title { font-size: var(--text-xl); margin: 0 0 var(--space-2); text-wrap: balance; }
-  .ch__lede { margin: 0; color: var(--color-ink-700); line-height: var(--leading-normal); }
-
-  .ch__body {
-    display: grid; grid-template-columns: minmax(0,7fr) minmax(0,4fr);
-    gap: var(--space-8); margin-top: var(--space-6); align-items: start;
-  }
-  .ch__prose p { color: var(--color-ink-700); line-height: var(--leading-loose); margin-bottom: var(--space-4); }
-  .ch__prose p:last-child { margin-bottom: 0; }
-  /* ── 詳述區右欄的小圖 ──
-     原本這裡只是重複上方摘要已出現過的數字，資訊量是零。
-     改為同一組圖表，並在捲動進入視窗時逐步繪出。
-     深色卡片，與 .bigviz 同一套視覺。 */
-  .mini {
-    --deck-gold: #F2B44C;
-    --deck-text: #D6DEE5;
-    --deck-dim: #8A949E;
-    margin: 0; padding: var(--space-6) var(--space-5);
-    background: #0A0C0F; border-radius: var(--radius-md);
-  }
-  /* 圖表尺寸刻意小於摘要區：這裡是配在文字旁的插圖，不是海報。
-     太大會讓 01 段（左欄文字較短）左右失衡。 */
-  .mini svg {
-    width: 100%; height: auto; overflow: visible; display: block;
-    max-width: 15rem; margin-inline: auto;
-  }
-  .mini--ai svg { max-width: 9.5rem; }
-  .mini__cap {
-    margin-top: var(--space-4); padding-top: var(--space-4);
-    border-top: 1px solid rgba(255,255,255,.14);
-    display: grid; gap: var(--space-1);
-  }
-  .mini__cap b {
-    font-size: var(--text-2xl); font-weight: 900; line-height: 1;
-    color: var(--deck-gold); font-variant-numeric: tabular-nums;
-  }
-  .mini__cap span { font-size: var(--text-sm); color: var(--deck-text); line-height: 1.6; }
-
-  .mini__track { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 15; }
-  .mini__arc { fill: none; stroke: var(--deck-gold); stroke-width: 15; stroke-linecap: round; }
-  .mini__big {
-    fill: var(--deck-gold); font-size: 2.2rem; font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-  .mini__bar { fill: var(--deck-gold); }
-  .mini__base { stroke: rgba(255,255,255,.28); stroke-width: 1.5; }
-  .mini__slope { stroke: var(--deck-gold); stroke-width: 3; stroke-linecap: round; }
-  .mini__dot { fill: var(--deck-gold); }
-  .mini__val {
-    fill: var(--color-white); font-size: .82rem; font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .mini__lab { fill: var(--deck-dim); font-size: .78rem; }
-  .mini__delta { fill: var(--deck-gold); font-size: .95rem; font-weight: 700; }
-
-  /* ── 動畫 ──
-     隱藏狀態只由 JS 加上 .is-armed 才生效，因此沒有 JS 時圖表直接是完成狀態。
-     .is-in 由 IntersectionObserver 加上，觸發繪製。 */
-  .mini.is-armed .mini__arc {
-    stroke-dashoffset: 182.2;
-    transition: stroke-dashoffset 1.15s var(--ease-out) .1s;
-  }
-  .mini.is-armed.is-in .mini__arc { stroke-dashoffset: 0; }
-
-  .mini.is-armed .mini__big,
-  .mini.is-armed .mini__val,
-  .mini.is-armed .mini__delta {
-    opacity: 0;
-    transition: opacity .5s var(--ease-out) var(--d, 0ms);
-  }
-  .mini.is-armed.is-in .mini__big,
-  .mini.is-armed.is-in .mini__val,
-  .mini.is-armed.is-in .mini__delta { opacity: 1; }
-
-  .mini.is-armed .mini__bar {
-    transform: scaleY(0); transform-box: fill-box; transform-origin: bottom;
-    transition: transform .8s var(--ease-out) var(--d, 0ms);
-  }
-  .mini.is-armed.is-in .mini__bar { transform: scaleY(1); }
-
-  .mini.is-armed .mini__slope {
-    stroke-dasharray: 200; stroke-dashoffset: 200;
-    transition: stroke-dashoffset 1s var(--ease-out) .1s;
-  }
-  .mini.is-armed.is-in .mini__slope { stroke-dashoffset: 0; }
-
-  .mini.is-armed .mini__dot {
-    opacity: 0; transition: opacity .4s var(--ease-out) var(--d, 0ms);
-  }
-  .mini.is-armed.is-in .mini__dot { opacity: 1; }
-
-  /* 重播時先把過渡整個關掉、瞬間歸零，隔一個影格再開回來。
-     只靠移除／加回 class 加一次 reflow 並不可靠——瀏覽器可能把兩次
-     變更合併成「沒有變化」，動畫就不會重跑（實機確認過）。 */
-  .mini.is-reset * { transition: none !important; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mini.is-armed * { transition: none !important; }
-  }
-
-  /* 圖表出處註記（.chart 系列的其餘規則隨圖片式圖表一起移除） */
-  .chart__src { display: block; margin-top: var(--space-1); }
-
-  /* ── 政策方向 ── */
-  .beach { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); gap: var(--space-12); align-items: start; }
-  .beach__text p { color: var(--color-ink-700); line-height: var(--leading-loose); margin-bottom: var(--space-4); }
-  .beach__punch {
-    font-size: var(--text-lg); color: var(--color-ink-900);
-    font-weight: var(--font-medium); border-left: 3px solid var(--color-warm-500);
-    padding-left: var(--space-5); margin-top: var(--space-6);
-  }
-  .dirs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
-  .dir { padding-left: var(--space-6); border-left: 2px solid var(--color-brand-200); }
-  .dir__t { font-size: var(--text-lg); margin: 0 0 var(--space-2); color: var(--color-brand-800); }
-  .dir__d { margin: 0; color: var(--color-ink-700); line-height: var(--leading-loose); }
-
-  /* ── 完整政策設計（折疊）── */
-  .acc { display: grid; gap: var(--space-3); margin-top: var(--space-12); }
-  .acc__i {
-    border: 1px solid var(--color-ink-300);
-    border-radius: var(--radius-md);
-    background: var(--color-white);
-    overflow: hidden;
-  }
-  .acc__i[open] { border-color: var(--color-brand-500); }
-  .acc__i summary {
-    cursor: pointer; list-style: none;
-    display: grid; grid-template-columns: 2.25rem minmax(0,1fr) auto;
-    gap: var(--space-4); align-items: baseline;
-    padding: var(--space-6);
-    transition: background var(--duration-base) var(--ease-out);
-  }
-  .acc__i summary::-webkit-details-marker { display: none; }
-  .acc__i summary:hover { background: var(--surface-subtle); }
-  .acc__n {
-    display: grid; place-content: center;
-    width: 2.25rem; height: 2.25rem; border-radius: 50%;
-    background: var(--color-brand-50); color: var(--color-brand-700);
-    font-weight: var(--font-bold); font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-    align-self: center;
-  }
-  .acc__i[open] .acc__n { background: var(--color-brand-600); color: var(--color-white); }
-  /* 折疊標題用 h3：它們本來就是章節標題，
-     螢幕閱讀器可以用標題清單直接跳到各段。需要重置 h3 的預設邊距。 */
-  .acc__q {
-    font-size: var(--text-lg); font-weight: var(--font-bold);
-    color: var(--color-ink-900); margin: 0;
-  }
-  .acc__a { font-size: var(--text-sm); color: var(--color-ink-500); text-align: right; }
-  .acc__body {
-    padding: 0 var(--space-6) var(--space-8);
-    border-top: 1px solid var(--color-ink-100);
-    padding-top: var(--space-6);
-  }
-  .acc__body > p { color: var(--color-ink-700); line-height: var(--leading-loose); margin-bottom: var(--space-4); }
-  .acc__note {
-    font-size: var(--text-sm); color: var(--color-ink-500);
-    border-left: 2px solid var(--color-ink-300); padding-left: var(--space-5);
-  }
-  .acc__h { font-size: var(--text-base); margin: var(--space-8) 0 var(--space-4); color: var(--color-ink-900); }
-
-  /* 發放金額試算 */
-  .calc {
-    display: grid; gap: var(--space-3); margin: var(--space-6) 0;
-    padding: var(--space-6); background: var(--surface-subtle); border-radius: var(--radius-md);
-  }
-  .calc > div { display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline; }
-  .calc dt { color: var(--color-ink-700); font-size: var(--text-sm); }
-  .calc dd { margin: 0; font-weight: var(--font-bold); font-variant-numeric: tabular-nums; color: var(--color-ink-900); }
-  .calc__sum { border-top: 1px solid var(--color-brand-200); padding-top: var(--space-3); }
-  .calc__sum dd { color: var(--color-brand-700); font-size: var(--text-lg); }
-
-  /* 兩種發放方式對照 */
-  .vs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-4); margin: var(--space-6) 0; }
-  .vs__col { padding: var(--space-6); background: var(--surface-subtle); border-radius: var(--radius-md); border-top: 3px solid var(--color-brand-500); }
-  .vs__col--alt { border-top-color: var(--color-ink-300); }
-  .vs__col h4 { font-size: var(--text-base); margin: 0 0 var(--space-4); color: var(--color-ink-900); }
-  .vs__col ul { margin: 0; padding-left: 1.1rem; }
-  .vs__col li { color: var(--color-ink-700); font-size: var(--text-sm); line-height: 1.75; margin-bottom: var(--space-2); }
-
-  /* 財源表 */
-  .tablewrap { overflow-x: auto; margin: var(--space-6) 0; }
-  .ftab { width: 100%; border-collapse: collapse; font-size: var(--text-sm); min-width: 40rem; }
-  .ftab--tb { min-width: 28rem; }
-  .ftab caption { text-align: left; }
-  .ftab th, .ftab td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: top; }
-  .ftab thead th {
-    font-size: var(--text-xs); color: var(--color-ink-500); font-weight: var(--font-bold);
-    border-bottom: 2px solid var(--color-ink-300); white-space: nowrap;
-  }
-  .ftab tbody th { color: var(--color-ink-900); font-weight: var(--font-bold); white-space: nowrap; }
-  .ftab tbody td { color: var(--color-ink-700); }
-  .ftab tbody tr { border-bottom: 1px solid var(--color-ink-100); }
-  .ftab__v { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-brand-700) !important; font-weight: var(--font-bold); }
-
-  .more3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-6); }
-  .more3 h5 { font-size: var(--text-sm); margin: 0 0 var(--space-2); color: var(--color-brand-700); }
-  .more3 p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-700); line-height: 1.7; }
-
-  /* ── 接下來 ── */
-  .next { display: grid; grid-template-columns: minmax(0,8fr) minmax(0,4fr); gap: var(--space-8); align-items: center; }
-  .next__text p { color: var(--color-brand-100); line-height: var(--leading-loose); margin-bottom: var(--space-4); }
-  .next__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .btn--onDark { border-color: rgba(255,255,255,.7); color: var(--color-white); }
-  .btn--onDark:hover { background: rgba(255,255,255,.12); color: var(--color-white); }
-
-  @media (max-width: 860px) {
-    .sum3 { grid-template-columns: 1fr; gap: 3px; }
-    .ch__head { grid-template-columns: 1fr; gap: var(--space-3); }
-    .ch__body, .beach, .next { grid-template-columns: 1fr; gap: var(--space-6); }
-    .vs, .more3 { grid-template-columns: 1fr; }
-    .acc__i summary { grid-template-columns: 2.25rem minmax(0,1fr); }
-    .acc__a { grid-column: 2; text-align: left; }
-  }
+<style is:global>
+  /* 只有這一頁：章節導覽列接手當頂端導覽，官網頁首就不黏住。不改共用元件。 */
+  body .site-header.site-header { position: relative; }
+  html { scroll-padding-top: 72px; }
 </style>
