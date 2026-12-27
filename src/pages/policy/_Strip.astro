@@ -1,0 +1,41 @@
+---
+// 一段地板的場景：左邊是 0 到 18 歲的實心地板，中間是 18 到 35 歲，右邊是 36 歲以後。
+// 中間沒鋪地板的時候，人走在一條鋼索上；加上 class="paved" 之後，金色地板落下來、鋼索消失。
+// 首屏那個會跟著走的場景不用這個元件，但小人和地板的畫法是同一套。
+import { figure } from './_figure.js';
+
+interface Props {
+  id: string;
+  /** 小人站在 18 到 35 歲這一段的哪些位置，0 到 1 */
+  crew?: number[];
+  paved?: boolean;
+  /** 一整群人擠在中間、撐著石塊；鋼索被壓得更低 */
+  load?: boolean;
+  /** 深色底 */
+  dark?: boolean;
+  /** 鋪好之後寫在地板正面的字 */
+  text?: string;
+}
+const { id, crew = [], paved = false, dark = false, load = false, text } = Astro.props;
+const SIDE = 5;
+const GAP = 18;
+const ALL = SIDE * 2 + GAP;
+const tiles = Array.from({ length: ALL }, (_, i) => (i < SIDE ? 'a' : i < SIDE + GAP ? 'g' : 'z') + (i === SIDE - 1 || i === SIDE + GAP - 1 ? ' end' : '')); // end：這一段的最後一塊，要畫出斷面
+// 鋼索被人的重量往下壓：中間最低
+const dip = (f: number) => 4 * f * (1 - f);
+// 撐石塊的人：電腦 7 個、手機 5 個，彼此拉開。k 是離正中央多遠，-0.5 到 0.5；m 是手機上的位置
+const crowd = load ? Array.from({ length: 7 }, (_, i) => ({ k: i / 6 - 0.5, m: i / 4 - 0.5 })) : [];
+---
+
+<div class:list={['strip', { paved, 'strip--dark': dark, 'strip--load': load }]} id={id} aria-hidden="true">
+  <svg class="strip__rope" viewBox="0 0 100 10" preserveAspectRatio="none"><path d={load ? 'M0 0C4 12 6 13.5 10 13.5H68.2C72 13.5 74 12 78.3 0L100 0' : 'M0 0Q39 20 78.3 0L100 0'} /></svg>
+  <div class="slabs">{tiles.map((c, i) => <b class={c} style={c[0] === 'g' ? `--i:${i - SIDE}` : undefined}></b>)}</div>
+  {text && <span class="strip__txt">{text}</span>}
+  {crew.map((f) => (
+    <div class="strip__man" style={`left:${((SIDE + f * GAP) / ALL * 100).toFixed(2)}%;--dip:${dip(f).toFixed(2)}`} set:html={figure(dark)} />
+  ))}
+  {crowd.map(({ k, m }, i) => (
+    <div class:list={['strip__man', { wide: i > 4 }]} style={`--k:${k.toFixed(3)};--m:${m.toFixed(3)};--dip:1.35`} set:html={figure(dark)} />
+  ))}
+  <slot />
+</div>
